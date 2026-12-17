@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="ERPNext Playwright Suite" parallel="methods" thread-count="2">
+    <listeners>
+        <listener class-name="com.erpnext.listeners.TestListener"/>
+    </listeners>
+    <test name="Accounting Tests">
+        <groups><run><include name="accounting"/></run></groups>
+        <classes><class name="com.erpnext.tests.accounting.SalesInvoiceTest"/></classes>
+    </test>
+    <test name="Selling Tests">
+        <groups><run><include name="selling"/></run></groups>
+        <classes><class name="com.erpnext.tests.selling.SalesOrderTest"/></classes>
+    </test>
+    <test name="Buying Tests">
+        <groups><run><include name="buying"/></run></groups>
+        <classes><class name="com.erpnext.tests.buying.PurchaseOrderTest"/></classes>
+    </test>
+    <test name="Stock Tests">
+        <groups><run><include name="stock"/></run></groups>
+        <classes><class name="com.erpnext.tests.stock.StockEntryTest"/></classes>
+    </test>
+</suite>
