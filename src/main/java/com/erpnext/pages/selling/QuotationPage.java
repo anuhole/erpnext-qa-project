@@ -24,4 +24,12 @@ public class QuotationPage {
     public void submit() { form.clickSubmit(); }
     public void makeSalesOrder() { form.clickCreateOption("Sales Order"); }
     public String getStatus() { return form.getStatusPill(); }
+
+    public void attemptCreateQuotationWithInvalidCustomer(String invalidCustomer) {
+        awesomebar.openNewDoc("Quotation");
+        form.fillField("party_name", invalidCustomer);
+        form.attemptSave();
+    }
+
+    public String getErrorDialogText() { return form.getErrorDialogText(); }
 }

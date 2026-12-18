@@ -7,6 +7,7 @@ import com.erpnext.pages.accounting.*;
 import com.erpnext.pages.buying.*;
 import com.erpnext.pages.selling.*;
 import com.erpnext.pages.stock.*;
+import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Page;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,7 @@ import java.nio.file.Paths;
 /** Common Playwright lifecycle and page objects for TestNG tests. */
 public abstract class BaseTest {
     private static final Logger LOG = LoggerFactory.getLogger(BaseTest.class);
+    private static final Object AUTH_LOCK = new Object();
     protected LoginPage loginPage;
     protected SalesInvoicePage salesInvoicePage;
     protected PurchaseInvoicePage purchaseInvoicePage;
@@ -27,6 +29,8 @@ public abstract class BaseTest {
     protected QuotationPage quotationPage;
     protected SalesOrderPage salesOrderPage;
     protected DeliveryNotePage deliveryNotePage;
+    protected SellingWorkspacePage sellingWorkspacePage;
+    protected CustomerPage customerPage;
     protected MaterialRequestPage materialRequestPage;
     protected PurchaseOrderPage purchaseOrderPage;
     protected PurchaseReceiptPage purchaseReceiptPage;
@@ -46,14 +50,20 @@ public abstract class BaseTest {
         Page page = PlaywrightFactory.initBrowser(hasSavedAuth);
         initPages(page);
         if (hasSavedAuth) {
-            page.navigate(ConfigReader.getBaseUrl() + "/app");
+            page.navigate(ConfigReader.getBaseUrl() + "/desk");
+            WaitUtils.waitForNetworkIdle(page);
+            page.locator("#login_email, .navbar-home, .desktop-wrapper, #desk-dock").first().waitFor();
             if (!loginPage.isLoggedIn()) {
+                synchronized (AUTH_LOCK) {
+                    loginPage.login(ConfigReader.getUsername(), ConfigReader.getPassword());
+                    PlaywrightFactory.saveStorageState();
+                }
+            }
+        } else {
+            synchronized (AUTH_LOCK) {
                 loginPage.login(ConfigReader.getUsername(), ConfigReader.getPassword());
                 PlaywrightFactory.saveStorageState();
             }
-        } else {
-            loginPage.login(ConfigReader.getUsername(), ConfigReader.getPassword());
-            PlaywrightFactory.saveStorageState();
         }
     }
 
@@ -65,6 +75,8 @@ public abstract class BaseTest {
         quotationPage = new QuotationPage(page);
         salesOrderPage = new SalesOrderPage(page);
         deliveryNotePage = new DeliveryNotePage(page);
+        sellingWorkspacePage = new SellingWorkspacePage(page);
+        customerPage = new CustomerPage(page);
         materialRequestPage = new MaterialRequestPage(page);
         purchaseOrderPage = new PurchaseOrderPage(page);
         purchaseReceiptPage = new PurchaseReceiptPage(page);

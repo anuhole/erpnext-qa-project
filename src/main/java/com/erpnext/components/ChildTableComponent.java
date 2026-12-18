@@ -18,20 +18,37 @@ public class ChildTableComponent {
 
     public void setCellValue(String table, int row, String column, String value) {
         LOG.info("Setting {}[{}].{} = '{}'", table, row, column, value);
-        Locator cell = getRow(table, row).locator("[data-fieldname='" + column + "']").first();
-        cell.click();
-        Locator input = cell.locator("input").first();
+        Locator rowLocator = getRow(table, row);
+        Locator input = rowLocator.locator("input[data-fieldname='" + column + "']").first();
+        if (input.count() == 0 || !input.isVisible()) {
+            rowLocator.locator("[data-fieldname='" + column + "']").first().click();
+        }
+        input.waitFor();
+        input.click();
         input.fill(value);
         input.press("Tab");
         WaitUtils.waitForNetworkIdle(page);
     }
 
     public void selectLinkInCell(String table, int row, String column, String value) {
-        Locator cell = getRow(table, row).locator("[data-fieldname='" + column + "']").first();
-        cell.click();
-        Locator input = cell.locator("input").first();
-        input.fill(value);
-        Locator option = cell.locator("ul[role='listbox'] li").filter(new Locator.FilterOptions().setHasText(value)).first();
+        LOG.info("Selecting link {}[{}].{} = '{}'", table, row, column, value);
+        Locator rowLocator = getRow(table, row);
+        Locator input = rowLocator.locator("input[data-fieldname='" + column + "']").first();
+        if (input.count() == 0 || !input.isVisible()) {
+            rowLocator.locator("[data-fieldname='" + column + "']").first().click();
+        }
+        input.waitFor();
+        input.click();
+        input.fill("");
+        input.pressSequentially(value, new Locator.PressSequentiallyOptions().setDelay(30));
+
+        String listId = input.getAttribute("aria-owns");
+        Locator listScope = (listId != null && !listId.isBlank())
+                ? page.locator("#" + listId)
+                : getTable(table).locator("ul[role='listbox'], ul.awesomplete");
+        Locator option = listScope.locator("[role='option'], li")
+                .filter(new Locator.FilterOptions().setHasText(value))
+                .first();
         option.waitFor();
         option.click();
         WaitUtils.waitForNetworkIdle(page);

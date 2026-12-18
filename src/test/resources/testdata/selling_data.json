@@ -1,0 +1,76 @@
+{
+  "defaults": {
+    "customer": "Test Customer",
+    "itemCode": "Test Item",
+    "deliveryDate": "2026-12-25",
+    "qty": "2",
+    "rate": "1000"
+  },
+  "quotationHappyPath": {
+    "customer": "Test Customer",
+    "itemCode": "Test Item",
+    "qty": "2",
+    "rate": "1000",
+    "expectedStatus": "Open"
+  },
+  "directSalesOrder": {
+    "customer": "Test Customer",
+    "deliveryDate": "2026-12-25",
+    "itemCode": "Test Item",
+    "qty": "1",
+    "rate": "250",
+    "expectedStatus": "To Deliver and Bill"
+  },
+  "e2eFlow": {
+    "customer": "Test Customer",
+    "deliveryDate": "2026-12-25",
+    "itemCode": "Test Item",
+    "qty": "2",
+    "rate": "1000",
+    "expectedFinalStatus": "Unpaid"
+  },
+  "negative": {
+    "invalidCustomer": "NON_EXISTENT_CUST_99999",
+    "zeroQty": "0"
+  },
+  "boundary": {
+    "maxCustomerNameLength": "140",
+    "specialCharSuffix": " & Co. (Test-QA) #1/2",
+    "decimalQty": "1.5",
+    "largeQty": "10000"
+  },
+  "security": {
+    "xssPayload": "<script>alert('XSS')</script>",
+    "sqlPayload": "' OR '1'='1; --"
+  },
+  "performance": {
+    "workspaceLoadThresholdMs": "5000",
+    "formLoadThresholdMs": "5000"
+  },
+  "dataDrivenOrders": [
+    {
+      "customer": "Test Customer",
+      "deliveryDate": "2026-12-26",
+      "itemCode": "Test Item",
+      "qty": "1",
+      "rate": "150",
+      "expectedStatus": "To Deliver and Bill"
+    },
+    {
+      "customer": "Test Customer",
+      "deliveryDate": "2026-12-27",
+      "itemCode": "Test Item",
+      "qty": "3",
+      "rate": "450",
+      "expectedStatus": "To Deliver and Bill"
+    },
+    {
+      "customer": "Test Customer",
+      "deliveryDate": "2026-12-28",
+      "itemCode": "Test Item",
+      "qty": "5",
+      "rate": "99.50",
+      "expectedStatus": "To Deliver and Bill"
+    }
+  ]
+}

@@ -17,19 +17,26 @@ public class LoginPage {
 
     public LoginPage(Page page) {
         this.page = page;
-        emailInput = page.locator("#login_email");
-        passwordInput = page.locator("#login_password");
-        loginButton = page.locator("button.btn-login");
+        this.emailInput = page.locator("#login_email");
+        this.passwordInput = page.locator("#login_password");
+        this.loginButton = page.locator("button:has-text('Continue'), button.btn-login").first();
     }
 
     public void login(String username, String password) {
         LOG.info("Logging in to ERPNext as '{}'", username);
         page.navigate(ConfigReader.getBaseUrl() + "/login");
+        WaitUtils.waitForNetworkIdle(page);
+        page.locator("#login_email, .navbar-home, .desktop-wrapper, #desk-dock").first().waitFor();
+        if (isLoggedIn() || !emailInput.isVisible()) {
+            LOG.info("Already authenticated at {}", page.url());
+            return;
+        }
         emailInput.fill(username);
         passwordInput.fill(password);
         loginButton.click();
         WaitUtils.waitForNetworkIdle(page);
-        page.locator(".desk-page, .navbar-home").first().waitFor();
+        page.locator(".desk-page, .navbar-home, .desktop-wrapper, #desk-dock").first().waitFor();
+        WaitUtils.waitForNetworkIdle(page);
     }
 
     public void logout() {
@@ -38,5 +45,8 @@ public class LoginPage {
         WaitUtils.waitForNetworkIdle(page);
     }
 
-    public boolean isLoggedIn() { return page.locator(".navbar-home").count() > 0 && !page.url().contains("/login"); }
+    public boolean isLoggedIn() {
+        return !page.url().contains("/login")
+                && page.locator(".navbar-home, .desktop-wrapper, #desk-dock").count() > 0;
+    }
 }

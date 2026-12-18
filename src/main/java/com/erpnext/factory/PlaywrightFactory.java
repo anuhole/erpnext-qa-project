@@ -46,7 +46,7 @@ public final class PlaywrightFactory {
         return page;
     }
 
-    public static void saveStorageState() {
+    public static synchronized void saveStorageState() {
         BrowserContext context = CONTEXT.get();
         if (context != null) {
             Path path = Paths.get(ConfigReader.getAuthStatePath());

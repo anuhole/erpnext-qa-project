@@ -24,7 +24,7 @@ public final class WaitUtils {
     }
 
     public static String waitForToast(Page page) {
-        Locator alert = page.locator(".desk-alert").last();
+        Locator alert = page.locator(".es-toast .es-toast__message, .desk-alert").last();
         alert.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
         return alert.innerText().trim();
     }
@@ -32,6 +32,6 @@ public final class WaitUtils {
     public static void waitForNetworkIdle(Page page) { page.waitForLoadState(LoadState.NETWORKIDLE); }
 
     public static void waitForFormNotDirty(Page page) {
-        page.waitForFunction("() => { const ind = document.querySelector('.indicator-pill.orange'); return !ind || !ind.innerText.includes('Not Saved'); }");
+        page.waitForFunction("() => { const ind = document.querySelector('.page-indicator-pill, [data-testid=\"page-status\"], .indicator-pill.orange'); return !ind || !ind.innerText.includes('Not Saved'); }");
     }
 }

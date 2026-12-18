@@ -21,7 +21,12 @@ public class SalesInvoicePage {
         if (rate != null && !rate.isBlank()) childTable.setCellValue("items", 0, "rate", rate);
         form.clickSave();
     }
-    public void submitInvoice() { form.clickSubmit(); }
+    public void submitInvoice() {
+        if (form.isPrimaryActionText("Save")) {
+            form.clickSave();
+        }
+        form.clickSubmit();
+    }
     public String getStatus() { return form.getStatusPill(); }
     public String getGrandTotal() { return form.getFieldValue("grand_total"); }
     public String getInvoiceName() { return form.getFormTitle(); }
