@@ -39,10 +39,10 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_001_CreateAndSubmitQuotation() {
         Map<String, String> data = JsonDataReader.getTestData(DATA_FILE, "quotationHappyPath");
         LOG.info("Running TC_SELLING_001 with data: {}", data);
-        quotationPage.createQuotation(data.get("customer"), data.get("itemCode"),
+        quotationPage().createQuotation(data.get("customer"), data.get("itemCode"),
                 data.get("qty"), data.get("rate"));
-        quotationPage.submit();
-        Assert.assertEquals(quotationPage.getStatus(), data.get("expectedStatus"),
+        quotationPage().submit();
+        Assert.assertEquals(quotationPage().getStatus(), data.get("expectedStatus"),
                 "TC_SELLING_001: Unexpected submitted Quotation status.");
     }
 
@@ -53,10 +53,10 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_002_DirectSalesOrderCreation() {
         Map<String, String> data = JsonDataReader.getTestData(DATA_FILE, "directSalesOrder");
         LOG.info("Running TC_SELLING_002 with data: {}", data);
-        salesOrderPage.createOrder(data.get("customer"), data.get("deliveryDate"), data.get("itemCode"),
+        salesOrderPage().createOrder(data.get("customer"), data.get("deliveryDate"), data.get("itemCode"),
                 data.get("qty"), data.get("rate"));
-        salesOrderPage.submit();
-        Assert.assertEquals(salesOrderPage.getStatus(), data.get("expectedStatus"),
+        salesOrderPage().submit();
+        Assert.assertEquals(salesOrderPage().getStatus(), data.get("expectedStatus"),
                 "TC_SELLING_002: Unexpected submitted Sales Order status.");
     }
 
@@ -67,17 +67,17 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_003_QuotationToSalesInvoiceE2EFlow() {
         Map<String, String> data = JsonDataReader.getTestData(DATA_FILE, "e2eFlow");
         LOG.info("Running TC_SELLING_003 end-to-end flow");
-        quotationPage.createQuotation(data.get("customer"), data.get("itemCode"),
+        quotationPage().createQuotation(data.get("customer"), data.get("itemCode"),
                 data.get("qty"), data.get("rate"));
-        quotationPage.submit();
-        quotationPage.makeSalesOrder();
-        salesOrderPage.setDeliveryDateAndSave(data.get("deliveryDate"));
-        salesOrderPage.submit();
-        salesOrderPage.makeDeliveryNote();
-        deliveryNotePage.saveAndSubmit();
-        deliveryNotePage.makeSalesInvoice();
-        salesInvoicePage.submitInvoice();
-        Assert.assertEquals(salesInvoicePage.getStatus(), data.get("expectedFinalStatus"),
+        quotationPage().submit();
+        quotationPage().makeSalesOrder();
+        salesOrderPage().setDeliveryDateAndSave(data.get("deliveryDate"));
+        salesOrderPage().submit();
+        salesOrderPage().makeDeliveryNote();
+        deliveryNotePage().saveAndSubmit();
+        deliveryNotePage().makeSalesInvoice();
+        salesInvoicePage().submitInvoice();
+        Assert.assertEquals(salesInvoicePage().getStatus(), data.get("expectedFinalStatus"),
                 "TC_SELLING_003: Unexpected final Sales Invoice status.");
     }
 
@@ -87,9 +87,9 @@ public class SellingModuleTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void testTC_SELLING_004_SalesOrderMissingCustomerValidation() {
         Map<String, String> defaults = JsonDataReader.getTestData(DATA_FILE, "defaults");
-        salesOrderPage.attemptSaveWithoutCustomer(defaults.get("deliveryDate"),
+        salesOrderPage().attemptSaveWithoutCustomer(defaults.get("deliveryDate"),
                 defaults.get("itemCode"), defaults.get("qty"));
-        String errorText = salesOrderPage.getErrorDialogText();
+        String errorText = salesOrderPage().getErrorDialogText();
         Assert.assertTrue(errorText.toLowerCase().contains("customer"),
                 "TC_SELLING_004: Expected mandatory error mentioning Customer, got: " + errorText);
     }
@@ -100,9 +100,9 @@ public class SellingModuleTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void testTC_SELLING_005_SalesOrderMissingDeliveryDateValidation() {
         Map<String, String> defaults = JsonDataReader.getTestData(DATA_FILE, "defaults");
-        salesOrderPage.attemptSaveWithoutDeliveryDate(defaults.get("customer"),
+        salesOrderPage().attemptSaveWithoutDeliveryDate(defaults.get("customer"),
                 defaults.get("itemCode"), defaults.get("qty"));
-        String errorText = salesOrderPage.getErrorDialogText();
+        String errorText = salesOrderPage().getErrorDialogText();
         Assert.assertTrue(errorText.toLowerCase().contains("delivery date"),
                 "TC_SELLING_005: Expected mandatory error mentioning Delivery Date, got: " + errorText);
     }
@@ -114,9 +114,9 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_006_SalesOrderZeroQuantityNegative() {
         Map<String, String> defaults = JsonDataReader.getTestData(DATA_FILE, "defaults");
         Map<String, String> negative = JsonDataReader.getTestData(DATA_FILE, "negative");
-        salesOrderPage.attemptSubmitWithQty(defaults.get("customer"), defaults.get("deliveryDate"),
+        salesOrderPage().attemptSubmitWithQty(defaults.get("customer"), defaults.get("deliveryDate"),
                 defaults.get("itemCode"), negative.get("zeroQty"), defaults.get("rate"));
-        String errorText = salesOrderPage.getErrorDialogText();
+        String errorText = salesOrderPage().getErrorDialogText();
         Assert.assertFalse(errorText.isBlank(),
                 "TC_SELLING_006: Expected a validation error for zero quantity.");
     }
@@ -127,8 +127,8 @@ public class SellingModuleTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void testTC_SELLING_007_QuotationInvalidCustomerNegative() {
         Map<String, String> negative = JsonDataReader.getTestData(DATA_FILE, "negative");
-        quotationPage.attemptCreateQuotationWithInvalidCustomer(negative.get("invalidCustomer"));
-        String errorText = quotationPage.getErrorDialogText().toLowerCase();
+        quotationPage().attemptCreateQuotationWithInvalidCustomer(negative.get("invalidCustomer"));
+        String errorText = quotationPage().getErrorDialogText().toLowerCase();
         Assert.assertTrue(errorText.contains("could not find")
                         || errorText.contains("missing")
                         || errorText.contains("customer is required")
@@ -162,8 +162,8 @@ public class SellingModuleTest extends BaseTest {
         int maxLength = Integer.parseInt(boundary.get("maxCustomerNameLength"));
         String prefix = "AUTO-MAX-" + System.currentTimeMillis() + "-";
         String longName = prefix + "A".repeat(Math.max(1, maxLength - prefix.length()));
-        customerPage.createCustomer(longName);
-        Assert.assertEquals(customerPage.getCustomerNameValue().length(), maxLength,
+        customerPage().createCustomer(longName);
+        Assert.assertEquals(customerPage().getCustomerNameValue().length(), maxLength,
                 "TC_SELLING_009: Expected saved Customer name to have the configured maximum length.");
     }
 
@@ -174,8 +174,8 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_010_CustomerSpecialCharactersBoundary() {
         Map<String, String> boundary = JsonDataReader.getTestData(DATA_FILE, "boundary");
         String uniqueName = "CUST-" + System.currentTimeMillis() + boundary.get("specialCharSuffix");
-        customerPage.createCustomer(uniqueName);
-        Assert.assertTrue(customerPage.getCustomerNameValue().contains(boundary.get("specialCharSuffix")),
+        customerPage().createCustomer(uniqueName);
+        Assert.assertTrue(customerPage().getCustomerNameValue().contains(boundary.get("specialCharSuffix")),
                 "TC_SELLING_010: Expected Customer name with special characters to persist.");
     }
 
@@ -186,13 +186,13 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_011_SalesOrderDecimalQuantityBoundary() {
         Map<String, String> defaults = JsonDataReader.getTestData(DATA_FILE, "defaults");
         Map<String, String> boundary = JsonDataReader.getTestData(DATA_FILE, "boundary");
-        salesOrderPage.createOrder(defaults.get("customer"), defaults.get("deliveryDate"),
+        salesOrderPage().createOrder(defaults.get("customer"), defaults.get("deliveryDate"),
                 defaults.get("itemCode"), boundary.get("decimalQty"), defaults.get("rate"));
-        Assert.assertEquals(salesOrderPage.getStatus(), "Draft",
+        Assert.assertEquals(salesOrderPage().getStatus(), "Draft",
                 "TC_SELLING_011: Expected Sales Order with decimal quantity to remain Draft.");
-        salesOrderPage.createOrder(defaults.get("customer"), defaults.get("deliveryDate"),
+        salesOrderPage().createOrder(defaults.get("customer"), defaults.get("deliveryDate"),
                 defaults.get("itemCode"), boundary.get("largeQty"), defaults.get("rate"));
-        Assert.assertEquals(salesOrderPage.getStatus(), "Draft",
+        Assert.assertEquals(salesOrderPage().getStatus(), "Draft",
                 "TC_SELLING_011: Expected Sales Order with large quantity to remain Draft.");
     }
 
@@ -201,10 +201,10 @@ public class SellingModuleTest extends BaseTest {
     @Story("TC_SELLING_012 - Selling workspace UI")
     @Severity(SeverityLevel.NORMAL)
     public void testTC_SELLING_012_SellingWorkspaceUIElements() {
-        sellingWorkspacePage.openAndMeasureLoadTime();
-        Assert.assertTrue(sellingWorkspacePage.getPageTitleText().contains("Selling"),
+        sellingWorkspacePage().openAndMeasureLoadTime();
+        Assert.assertTrue(sellingWorkspacePage().getPageTitleText().contains("Selling"),
                 "TC_SELLING_012: Expected page heading to contain Selling.");
-        Assert.assertTrue(sellingWorkspacePage.areCoreNavigationLinksVisible(),
+        Assert.assertTrue(sellingWorkspacePage().areCoreNavigationLinksVisible(),
                 "TC_SELLING_012: One or more Selling navigation links are not visible.");
     }
 
@@ -214,12 +214,12 @@ public class SellingModuleTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void testTC_SELLING_013_SalesOrderButtonStates() {
         Map<String, String> data = JsonDataReader.getTestData(DATA_FILE, "directSalesOrder");
-        salesOrderPage.createOrder(data.get("customer"), data.get("deliveryDate"), data.get("itemCode"),
+        salesOrderPage().createOrder(data.get("customer"), data.get("deliveryDate"), data.get("itemCode"),
                 data.get("qty"), data.get("rate"));
-        Assert.assertTrue(salesOrderPage.isPrimaryActionText("Submit"),
+        Assert.assertTrue(salesOrderPage().isPrimaryActionText("Submit"),
                 "TC_SELLING_013: Expected Submit action on saved Draft Sales Order.");
-        salesOrderPage.submit();
-        Assert.assertTrue(salesOrderPage.isButtonVisible("Create"),
+        salesOrderPage().submit();
+        Assert.assertTrue(salesOrderPage().isButtonVisible("Create"),
                 "TC_SELLING_013: Expected Create action on submitted Sales Order.");
     }
 
@@ -229,10 +229,10 @@ public class SellingModuleTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void testTC_SELLING_014_DataDrivenSalesOrderCreation(Map<String, String> row) {
         LOG.info("Running TC_SELLING_014 row: {}", row);
-        salesOrderPage.createOrder(row.get("customer"), row.get("deliveryDate"), row.get("itemCode"),
+        salesOrderPage().createOrder(row.get("customer"), row.get("deliveryDate"), row.get("itemCode"),
                 row.get("qty"), row.get("rate"));
-        salesOrderPage.submit();
-        Assert.assertEquals(salesOrderPage.getStatus(), row.get("expectedStatus"),
+        salesOrderPage().submit();
+        Assert.assertEquals(salesOrderPage().getStatus(), row.get("expectedStatus"),
                 "TC_SELLING_014: Unexpected status for data row " + row);
     }
 
@@ -249,7 +249,7 @@ public class SellingModuleTest extends BaseTest {
         });
         String payloadName = "SEC-" + System.currentTimeMillis() + "-"
                 + security.get("xssPayload") + " " + security.get("sqlPayload");
-        customerPage.createCustomer(payloadName);
+        customerPage().createCustomer(payloadName);
         Assert.assertFalse(alertTriggered[0],
                 "TC_SELLING_015: JavaScript dialog was triggered by Customer input.");
         Assert.assertFalse(getPage().url().contains("500"),
@@ -264,11 +264,11 @@ public class SellingModuleTest extends BaseTest {
         Map<String, String> performance = JsonDataReader.getTestData(DATA_FILE, "performance");
         long workspaceThreshold = Long.parseLong(performance.get("workspaceLoadThresholdMs"));
         long formThreshold = Long.parseLong(performance.get("formLoadThresholdMs"));
-        long workspaceLoadTime = sellingWorkspacePage.openAndMeasureLoadTime();
+        long workspaceLoadTime = sellingWorkspacePage().openAndMeasureLoadTime();
         Assert.assertTrue(workspaceLoadTime <= workspaceThreshold,
                 "TC_SELLING_016: Selling workspace took " + workspaceLoadTime
                         + "ms (threshold: " + workspaceThreshold + "ms).");
-        long formLoadTime = salesOrderPage.openNewSalesOrderFormAndMeasureLoadTime();
+        long formLoadTime = salesOrderPage().openNewSalesOrderFormAndMeasureLoadTime();
         Assert.assertTrue(formLoadTime <= formThreshold,
                 "TC_SELLING_016: Sales Order form took " + formLoadTime
                         + "ms (threshold: " + formThreshold + "ms).");

@@ -12,6 +12,7 @@ import java.nio.file.Paths;
 /** Thread-local Playwright lifecycle management for parallel TestNG methods. */
 public final class PlaywrightFactory {
     private static final Logger LOG = LoggerFactory.getLogger(PlaywrightFactory.class);
+    private static final Object STORAGE_STATE_LOCK = new Object();
     private static final ThreadLocal<Playwright> PLAYWRIGHT = new ThreadLocal<>();
     private static final ThreadLocal<Browser> BROWSER = new ThreadLocal<>();
     private static final ThreadLocal<BrowserContext> CONTEXT = new ThreadLocal<>();
@@ -34,8 +35,11 @@ public final class PlaywrightFactory {
         BROWSER.set(browser);
         Browser.NewContextOptions options = new Browser.NewContextOptions().setViewportSize(1920, 1080);
         Path storagePath = Paths.get(ConfigReader.getAuthStatePath());
-        if (useStorageState && Files.exists(storagePath)) options.setStorageStatePath(storagePath);
-        BrowserContext context = browser.newContext(options);
+        BrowserContext context;
+        synchronized (STORAGE_STATE_LOCK) {
+            if (useStorageState && Files.exists(storagePath)) options.setStorageStatePath(storagePath);
+            context = browser.newContext(options);
+        }
         context.setDefaultTimeout(ConfigReader.getTimeout());
         context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
         CONTEXT.set(context);
@@ -46,11 +50,13 @@ public final class PlaywrightFactory {
         return page;
     }
 
-    public static synchronized void saveStorageState() {
+    public static void saveStorageState() {
         BrowserContext context = CONTEXT.get();
         if (context != null) {
             Path path = Paths.get(ConfigReader.getAuthStatePath());
-            context.storageState(new BrowserContext.StorageStateOptions().setPath(path));
+            synchronized (STORAGE_STATE_LOCK) {
+                context.storageState(new BrowserContext.StorageStateOptions().setPath(path));
+            }
             LOG.info("Saved storageState to {}", path.toAbsolutePath());
         }
     }
