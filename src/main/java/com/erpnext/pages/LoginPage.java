@@ -10,6 +10,10 @@ import org.slf4j.LoggerFactory;
 /** Page Object for ERPNext login. */
 public class LoginPage {
     private static final Logger LOG = LoggerFactory.getLogger(LoginPage.class);
+    private static final String DESK_VISIBLE_SELECTOR =
+            ".desk-page:visible, .navbar-home:visible, .desktop-wrapper:visible, #desk-dock:visible";
+    private static final String LOGIN_OR_DESK_VISIBLE_SELECTOR =
+            "#login_email:visible, " + DESK_VISIBLE_SELECTOR;
     private final Page page;
     private final Locator emailInput;
     private final Locator passwordInput;
@@ -22,11 +26,16 @@ public class LoginPage {
         this.loginButton = page.locator("button:has-text('Continue'), button.btn-login").first();
     }
 
+    /** Waits until either the login input or a visible Desk shell element is rendered. */
+    public void waitForLoginOrDesk() {
+        page.locator(LOGIN_OR_DESK_VISIBLE_SELECTOR).first().waitFor();
+    }
+
     public void login(String username, String password) {
         LOG.info("Logging in to ERPNext as '{}'", username);
         page.navigate(ConfigReader.getBaseUrl() + "/login");
         WaitUtils.waitForNetworkIdle(page);
-        page.locator("#login_email, .navbar-home, .desktop-wrapper, #desk-dock").first().waitFor();
+        waitForLoginOrDesk();
         if (isLoggedIn() || !emailInput.isVisible()) {
             LOG.info("Already authenticated at {}", page.url());
             return;
@@ -35,7 +44,7 @@ public class LoginPage {
         passwordInput.fill(password);
         loginButton.click();
         WaitUtils.waitForNetworkIdle(page);
-        page.locator(".desk-page, .navbar-home, .desktop-wrapper, #desk-dock").first().waitFor();
+        page.locator(DESK_VISIBLE_SELECTOR).first().waitFor();
         WaitUtils.waitForNetworkIdle(page);
     }
 
@@ -47,6 +56,6 @@ public class LoginPage {
 
     public boolean isLoggedIn() {
         return !page.url().contains("/login")
-                && page.locator(".navbar-home, .desktop-wrapper, #desk-dock").count() > 0;
+                && page.locator(DESK_VISIBLE_SELECTOR).count() > 0;
     }
 }

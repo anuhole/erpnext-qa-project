@@ -52,7 +52,7 @@ public abstract class BaseTest {
         if (hasSavedAuth) {
             page.navigate(ConfigReader.getBaseUrl() + "/desk");
             WaitUtils.waitForNetworkIdle(page);
-            page.locator("#login_email, .navbar-home, .desktop-wrapper, #desk-dock").first().waitFor();
+            loginPage.waitForLoginOrDesk();
             if (!loginPage.isLoggedIn()) {
                 synchronized (AUTH_LOCK) {
                     loginPage.login(ConfigReader.getUsername(), ConfigReader.getPassword());
