@@ -16,8 +16,9 @@ public class StockEntryPage {
     public void createMaterialReceipt(String targetWarehouse, String itemCode, String qty, String basicRate) {
         awesomebar.openNewDoc("Stock Entry");
         form.selectLinkField("stock_entry_type", "Material Receipt");
-        form.selectLinkField("to_warehouse", targetWarehouse);
+        // Set t_warehouse on the child row because the header Default Warehouse section is collapsed by default.
         childTable.selectLinkInCell("items", 0, "item_code", itemCode);
+        childTable.selectLinkInCell("items", 0, "t_warehouse", targetWarehouse);
         childTable.setCellValue("items", 0, "qty", qty);
         childTable.setCellValue("items", 0, "basic_rate", basicRate);
         form.clickSave();
