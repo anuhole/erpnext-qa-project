@@ -21,6 +21,9 @@
 <!--    </test>-->
 <!--    <test name="Stock Tests">-->
 <!--        <groups><run><include name="stock"/></run></groups>-->
-<!--        <classes><class name="com.erpnext.tests.stock.StockEntryTest"/></classes>-->
+<!--        <classes>-->
+<!--            <class name="com.erpnext.tests.stock.StockEntryTest"/>-->
+<!--            <class name="com.erpnext.tests.stock.StockModuleTest"/>-->
+<!--        </classes>-->
 <!--    </test>-->
 </suite>

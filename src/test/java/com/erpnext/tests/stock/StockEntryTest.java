@@ -10,13 +10,13 @@ public class StockEntryTest extends BaseTest {
         String itemCode = "STOCK-ITEM-" + System.currentTimeMillis();
         itemPage().createItem(itemCode, "All Item Groups", "Nos", true);
         Assert.assertTrue(itemPage().getItemTitle().contains(itemCode));
-        stockEntryPage().createMaterialReceipt("Stores - TC", itemCode, "10", "100");
+        stockEntryPage().createMaterialReceipt("Stores - C", itemCode, "10", "100");
         Assert.assertEquals(stockEntryPage().getStatus(), "Submitted");
     }
 
     @Test(groups = {"stock"})
     public void testMaterialIssueFlow() {
-        stockEntryPage().createMaterialIssue("Stores - TC", "Test Item", "1");
+        stockEntryPage().createMaterialIssue("Stores - C", "Test Item", "1");
         Assert.assertEquals(stockEntryPage().getStatus(), "Submitted");
     }
 }

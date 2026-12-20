@@ -21,6 +21,16 @@ public class MaterialRequestPage {
         childTable.setCellValue("items", 0, "qty", qty);
         form.clickSave();
     }
+    public void createMaterialRequest(String purpose, String requiredByDate, String itemCode,
+                                      String qty, String targetWarehouse) {
+        awesomebar.openNewDoc("Material Request");
+        form.selectDropdown("material_request_type", purpose);
+        form.setDate("schedule_date", requiredByDate);
+        childTable.selectLinkInCell("items", 0, "item_code", itemCode);
+        childTable.setCellValue("items", 0, "qty", qty);
+        childTable.selectLinkInCell("items", 0, "warehouse", targetWarehouse);
+        form.clickSave();
+    }
     public void submit() { form.clickSubmit(); }
     public void makePurchaseOrder() { form.clickCreateOption("Purchase Order"); }
     public String getStatus() { return form.getStatusPill(); }

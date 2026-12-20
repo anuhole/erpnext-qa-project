@@ -75,7 +75,10 @@ public abstract class BaseTest {
     protected PurchaseOrderPage purchaseOrderPage() { return pages().purchaseOrderPage; }
     protected PurchaseReceiptPage purchaseReceiptPage() { return pages().purchaseReceiptPage; }
     protected ItemPage itemPage() { return pages().itemPage; }
+    protected WarehousePage warehousePage() { return pages().warehousePage; }
     protected StockEntryPage stockEntryPage() { return pages().stockEntryPage; }
+    protected StockReconciliationPage stockReconciliationPage() { return pages().stockReconciliationPage; }
+    protected StockReportPage stockReportPage() { return pages().stockReportPage; }
 
     @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
@@ -105,7 +108,10 @@ public abstract class BaseTest {
         final PurchaseOrderPage purchaseOrderPage;
         final PurchaseReceiptPage purchaseReceiptPage;
         final ItemPage itemPage;
+        final WarehousePage warehousePage;
         final StockEntryPage stockEntryPage;
+        final StockReconciliationPage stockReconciliationPage;
+        final StockReportPage stockReportPage;
 
         PageObjects(Page page) {
             this.loginPage = new LoginPage(page);
@@ -121,7 +127,10 @@ public abstract class BaseTest {
             this.purchaseOrderPage = new PurchaseOrderPage(page);
             this.purchaseReceiptPage = new PurchaseReceiptPage(page);
             this.itemPage = new ItemPage(page);
+            this.warehousePage = new WarehousePage(page);
             this.stockEntryPage = new StockEntryPage(page);
+            this.stockReconciliationPage = new StockReconciliationPage(page);
+            this.stockReportPage = new StockReportPage(page);
         }
     }
 }

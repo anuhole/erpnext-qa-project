@@ -1,0 +1,79 @@
+{
+  "defaults": {
+    "itemPrefix": "ITEM-AUTO",
+    "itemName": "Automation Stock Item",
+    "itemGroup": "Products",
+    "uom": "Nos",
+    "sourceWarehouse": "Stores - C",
+    "targetWarehouse": "Finished Goods - C",
+    "parentWarehouse": "All Warehouses - C",
+    "warehousePrefix": "Automation Warehouse",
+    "supplier": "Test Supplier",
+    "customer": "Test Customer",
+    "requiredByDate": "2026-12-27",
+    "basicRate": "500"
+  },
+  "materialReceipt": {
+    "qty": "10",
+    "basicRate": "500"
+  },
+  "materialIssue": {
+    "seedQty": "10",
+    "issueQty": "3",
+    "basicRate": "500"
+  },
+  "materialTransfer": {
+    "seedQty": "10",
+    "transferQty": "5",
+    "basicRate": "500"
+  },
+  "insufficientStock": {
+    "seedQty": "1",
+    "excessiveQty": "9999",
+    "basicRate": "500"
+  },
+  "materialRequestPurchase": {
+    "purpose": "Purchase",
+    "requiredByDate": "2026-12-27",
+    "qty": "20",
+    "expectedStatus": "Pending"
+  },
+  "materialRequestTransfer": {
+    "purpose": "Material Transfer",
+    "requiredByDate": "2026-12-27",
+    "qty": "5",
+    "expectedStatus": "Pending"
+  },
+  "stockReconciliation": {
+    "purpose": "Stock Reconciliation",
+    "qty": "50",
+    "valuationRate": "500"
+  },
+  "purchaseReceipt": {
+    "qty": "15",
+    "rate": "450",
+    "expectedStatus": "To Bill"
+  },
+  "deliveryNote": {
+    "seedQty": "10",
+    "seedRate": "500",
+    "qty": "5",
+    "rate": "1000",
+    "expectedStatus": "To Bill"
+  },
+  "reports": {
+    "seedQty": "10",
+    "basicRate": "500"
+  },
+  "cancelStockEntry": {
+    "qty": "10",
+    "basicRate": "500"
+  },
+  "e2eFlow": {
+    "mrPurpose": "Purchase",
+    "requiredByDate": "2026-12-27",
+    "qty": "10",
+    "purchaseRate": "450",
+    "saleRate": "1000"
+  }
+}
