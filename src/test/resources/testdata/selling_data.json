@@ -27,6 +27,7 @@
     "itemCode": "Test Item",
     "qty": "2",
     "rate": "1000",
+    "warehouse": "Stores - C",
     "expectedFinalStatus": "Unpaid"
   },
   "negative": {
@@ -37,6 +38,8 @@
     "maxCustomerNameLength": "140",
     "specialCharSuffix": " & Co. (Test-QA) #1/2",
     "decimalQty": "1.5",
+    "decimalItemGroup": "All Item Groups",
+    "decimalUom": "Kg",
     "largeQty": "10000"
   },
   "security": {

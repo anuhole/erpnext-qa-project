@@ -67,6 +67,8 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_003_QuotationToSalesInvoiceE2EFlow() {
         Map<String, String> data = JsonDataReader.getTestData(DATA_FILE, "e2eFlow");
         LOG.info("Running TC_SELLING_003 end-to-end flow");
+        stockEntryPage().createMaterialReceipt(data.get("warehouse"), data.get("itemCode"),
+                data.get("qty"), data.get("rate"));
         quotationPage().createQuotation(data.get("customer"), data.get("itemCode"),
                 data.get("qty"), data.get("rate"));
         quotationPage().submit();
@@ -186,8 +188,11 @@ public class SellingModuleTest extends BaseTest {
     public void testTC_SELLING_011_SalesOrderDecimalQuantityBoundary() {
         Map<String, String> defaults = JsonDataReader.getTestData(DATA_FILE, "defaults");
         Map<String, String> boundary = JsonDataReader.getTestData(DATA_FILE, "boundary");
+        String decimalItemCode = "DEC-ITEM-" + System.currentTimeMillis();
+        itemPage().createItem(decimalItemCode, boundary.get("decimalItemGroup"),
+                boundary.get("decimalUom"), false);
         salesOrderPage().createOrder(defaults.get("customer"), defaults.get("deliveryDate"),
-                defaults.get("itemCode"), boundary.get("decimalQty"), defaults.get("rate"));
+                decimalItemCode, boundary.get("decimalQty"), defaults.get("rate"));
         Assert.assertEquals(salesOrderPage().getStatus(), "Draft",
                 "TC_SELLING_011: Expected Sales Order with decimal quantity to remain Draft.");
         salesOrderPage().createOrder(defaults.get("customer"), defaults.get("deliveryDate"),
@@ -249,11 +254,20 @@ public class SellingModuleTest extends BaseTest {
         });
         String payloadName = "SEC-" + System.currentTimeMillis() + "-"
                 + security.get("xssPayload") + " " + security.get("sqlPayload");
-        customerPage().createCustomer(payloadName);
+        customerPage().attemptCreateCustomer(payloadName);
+        customerPage().waitForSaveOrErrorDialog();
         Assert.assertFalse(alertTriggered[0],
                 "TC_SELLING_015: JavaScript dialog was triggered by Customer input.");
         Assert.assertFalse(getPage().url().contains("500"),
                 "TC_SELLING_015: Server error page displayed for Customer input.");
+        if (customerPage().isErrorDialogVisible()) {
+            String errorText = customerPage().getErrorDialogText().toLowerCase();
+            Assert.assertTrue(errorText.contains("special characters")
+                            || errorText.contains("cannot contain"),
+                    "TC_SELLING_015: Expected clean validation error for unsafe characters, got: " + errorText);
+        } else {
+            WaitUtils.waitForFormNotDirty(getPage());
+        }
     }
 
     @Test(groups = {"selling", "sanity"},

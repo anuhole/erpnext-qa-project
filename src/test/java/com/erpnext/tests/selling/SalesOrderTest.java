@@ -7,6 +7,7 @@ import org.testng.annotations.Test;
 public class SalesOrderTest extends BaseTest {
     @Test(groups = {"selling"})
     public void testQuotationToSalesInvoiceFlow() {
+        stockEntryPage().createMaterialReceipt("Stores - C", "Test Item", "2", "1000");
         quotationPage().createQuotation("Test Customer", "Test Item", "2", "1000");
         quotationPage().submit();
         quotationPage().makeSalesOrder();

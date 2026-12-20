@@ -17,7 +17,7 @@ public class FrappeFormComponent {
 
     public void fillField(String fieldname, String value) {
         LOG.info("Filling field '{}'", fieldname);
-        Locator input = page.locator("[data-fieldname='" + fieldname + "'] input").first();
+        Locator input = page.locator("[data-fieldname='" + fieldname + "'] input:visible").first();
         input.waitFor();
         input.click();
         input.fill(value);
@@ -26,8 +26,8 @@ public class FrappeFormComponent {
 
     public void selectLinkField(String fieldname, String value) {
         LOG.info("Selecting link field '{}' = '{}'", fieldname, value);
-        Locator container = page.locator("[data-fieldname='" + fieldname + "']").first();
-        Locator input = container.locator("input").first();
+        Locator container = page.locator("[data-fieldname='" + fieldname + "']:visible").first();
+        Locator input = container.locator("input:visible").first();
 
         input.waitFor();
         input.click();
@@ -45,10 +45,11 @@ public class FrappeFormComponent {
             input.press("Enter");
         }
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
     }
 
     public void selectDropdown(String fieldname, String value) {
-        page.locator("[data-fieldname='" + fieldname + "'] select").first().selectOption(value);
+        page.locator("[data-fieldname='" + fieldname + "'] select:visible").first().selectOption(value);
     }
 
     public void setDate(String fieldname, String dateValue) {
@@ -86,6 +87,7 @@ public class FrappeFormComponent {
         page.keyboard().press("Control+s");
         WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
         WaitUtils.waitForFormNotDirty(page);
     }
 
@@ -94,10 +96,15 @@ public class FrappeFormComponent {
         page.keyboard().press("Control+s");
         WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
+    }
+
+    public void waitForSaveOrErrorDialog() {
+        WaitUtils.waitForSaveOrErrorDialog(page);
     }
 
     public String getErrorDialogText() {
-        Locator dialog = page.locator(".modal-dialog .modal-content, .modal-dialog .msgprint, .modal-dialog .modal-body").first();
+        Locator dialog = page.locator(".modal-dialog .modal-content:visible, .modal-dialog .msgprint:visible, .modal-dialog .modal-body:visible").first();
         dialog.waitFor();
         String text = dialog.innerText().trim();
         LOG.info("Error dialog text: {}", text);
@@ -105,7 +112,7 @@ public class FrappeFormComponent {
     }
 
     public boolean isErrorDialogVisible() {
-        return page.locator(".modal-dialog .msgprint, .modal-dialog .modal-body").first().isVisible();
+        return page.locator(".modal-dialog .msgprint:visible, .modal-dialog .modal-body:visible").count() > 0;
     }
 
     public boolean isButtonVisible(String buttonText) {
@@ -113,62 +120,109 @@ public class FrappeFormComponent {
     }
 
     public boolean isPrimaryActionText(String expectedText) {
-        Locator button = page.locator(".primary-action").first();
-        return button.isVisible() && button.innerText().trim().equalsIgnoreCase(expectedText);
+        Locator button = page.locator(".primary-action:visible").first();
+        return button.count() > 0 && button.isVisible() && button.innerText().trim().equalsIgnoreCase(expectedText);
     }
 
     public void clickSubmit() {
-        page.locator(".primary-action:has-text('Submit')").first().click();
-        Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'), .modal-footer button:has-text('Yes')").first();
+        page.locator(".primary-action:has-text('Submit'):visible").first().click();
+        Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'):visible, .modal-footer button:has-text('Yes'):visible").first();
         yesButton.waitFor();
         yesButton.click();
         WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
     }
 
     public void attemptSubmit() {
         LOG.info("Attempting to submit form");
-        page.locator(".primary-action:has-text('Submit')").first().click();
-        Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'), .modal-footer button:has-text('Yes')").first();
+        page.locator(".primary-action:has-text('Submit'):visible").first().click();
+        Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'):visible, .modal-footer button:has-text('Yes'):visible").first();
         if (yesButton.isVisible()) {
             yesButton.click();
         }
         WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
     }
 
     public void clickCancel() {
-        page.locator("button:has-text('Cancel')").first().click();
-        Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'), .modal-footer button:has-text('Yes')").first();
+        page.locator("button:has-text('Cancel'):visible").first().click();
+        Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'):visible, .modal-footer button:has-text('Yes'):visible").first();
         yesButton.waitFor();
         yesButton.click();
         WaitUtils.waitForFreezeToDisappear(page);
+        WaitUtils.waitForAjax(page);
     }
 
     public void clickCreateOption(String optionText) {
-        page.locator("button:has-text('Create'):visible").first().click();
-        Locator menuItem = page.locator("[role='menu'].es-menu [role='menuitem']:has-text('" + optionText + "'), .dropdown-menu a:has-text('" + optionText + "'), .dropdown-menu button:has-text('" + optionText + "')").first();
-        menuItem.waitFor();
-        menuItem.click();
+        Locator createButton = page.locator(
+                ".primary-action:has-text('Create'):visible, button:has-text('Create'):visible")
+                .first();
+        createButton.waitFor();
+
+        for (int attempt = 0; attempt < 3; attempt++) {
+            createButton.click();
+            page.waitForTimeout(300);
+
+            Locator visibleMenuItem = page.locator(
+                    "[role='menu'].es-menu [role='menuitem']:visible, "
+                    + "[role='menu']:visible [role='menuitem']:visible, "
+                    + ".dropdown-menu:visible a, .dropdown-menu:visible button")
+                    .filter(new Locator.FilterOptions().setHasText(optionText))
+                    .first();
+            if (visibleMenuItem.count() > 0 && visibleMenuItem.isVisible()) {
+                visibleMenuItem.click();
+                WaitUtils.waitForFreezeToDisappear(page);
+                WaitUtils.waitForNetworkIdle(page);
+                WaitUtils.waitForAjax(page);
+                return;
+            }
+        }
+
+        Locator attachedMenuItem = page.locator(
+                "[role='menu'].es-menu [role='menuitem'], "
+                + "[role='menu'] [role='menuitem'], "
+                + ".dropdown-menu a, .dropdown-menu button")
+                .filter(new Locator.FilterOptions().setHasText(optionText))
+                .first();
+        if (attachedMenuItem.count() == 0) {
+            throw new IllegalStateException("Create menu option not found: " + optionText);
+        }
+        attachedMenuItem.click(new Locator.ClickOptions().setForce(true));
         WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
     }
 
     public String getStatusPill() {
-        Locator pill = page.locator(".page-head .page-indicator-pill, .page-head [data-testid='page-status'], .page-head .indicator-pill").first();
+        Locator pill = page.locator(".page-head .page-indicator-pill:visible, .page-head [data-testid='page-status']:visible, .page-head .indicator-pill:visible").first();
         pill.waitFor();
         return pill.innerText().trim();
     }
 
     public String getFormTitle() {
-        Locator title = page.locator(".page-head .page-title .es-breadcrumbs__item[aria-current='page'] .es-breadcrumbs__label, .page-head .page-title .es-breadcrumbs__label:visible, .title-text").first();
+        Locator title = page.locator(".page-head .page-title .es-breadcrumbs__item[aria-current='page'] .es-breadcrumbs__label:visible, .page-head .page-title .es-breadcrumbs__label:visible, .title-text:visible").first();
         title.waitFor();
         return title.innerText().trim();
     }
 
     public String getFieldValue(String fieldname) {
-        Locator field = page.locator("[data-fieldname='" + fieldname + "'] .control-value").first();
-        return field.count() > 0 ? field.innerText().trim()
-                : page.locator("[data-fieldname='" + fieldname + "'] input").first().inputValue().trim();
+        Locator visibleValue = page.locator("[data-fieldname='" + fieldname + "'] .control-value:visible").first();
+        if (visibleValue.count() > 0) {
+            return visibleValue.innerText().trim();
+        }
+        Locator visibleInput = page.locator("[data-fieldname='" + fieldname + "'] input:visible").first();
+        if (visibleInput.count() > 0) {
+            return visibleInput.inputValue().trim();
+        }
+        // Saved docs like Customer may open on Overview while the field stays in the inactive Details tab.
+        Object docValue = page.evaluate(
+                "fn => window.cur_frm && window.cur_frm.doc && window.cur_frm.doc[fn] != null ? String(window.cur_frm.doc[fn]) : null",
+                fieldname);
+        if (docValue != null) {
+            return docValue.toString().trim();
+        }
+        return page.locator("[data-fieldname='" + fieldname + "'] input").last().inputValue().trim();
     }
 }

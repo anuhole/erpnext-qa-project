@@ -31,7 +31,32 @@ public final class WaitUtils {
 
     public static void waitForNetworkIdle(Page page) { page.waitForLoadState(LoadState.NETWORKIDLE); }
 
+    public static void waitForAjax(Page page) {
+        try {
+            page.waitForFunction(
+                    "() => (!window.jQuery || window.jQuery.active === 0)"
+                            + " && !(window.frappe && window.frappe.request && window.frappe.request.ajax_count > 0)"
+                            + " && !(window.cur_frm && window.cur_frm.updating_party_details)",
+                    null,
+                    new Page.WaitForFunctionOptions().setTimeout(10000));
+        } catch (Exception e) {
+            LOG.debug("AJAX idle wait finished: {}", e.getMessage());
+        }
+    }
+
     public static void waitForFormNotDirty(Page page) {
-        page.waitForFunction("() => { const ind = document.querySelector('.page-indicator-pill, [data-testid=\"page-status\"], .indicator-pill.orange'); return !ind || !ind.innerText.includes('Not Saved'); }");
+        page.waitForFunction(
+                "() => { const isVisible = el => el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden';"
+                        + " const indicators = Array.from(document.querySelectorAll('.page-indicator-pill, [data-testid=\"page-status\"], .indicator-pill.orange')).filter(isVisible);"
+                        + " return indicators.every(ind => !ind.innerText.includes('Not Saved')); }");
+    }
+
+    public static void waitForSaveOrErrorDialog(Page page) {
+        page.waitForFunction(
+                "() => { const isVisible = el => el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden';"
+                        + " const indicators = Array.from(document.querySelectorAll('.page-indicator-pill, [data-testid=\"page-status\"], .indicator-pill.orange')).filter(isVisible);"
+                        + " const saved = indicators.every(ind => !ind.innerText.includes('Not Saved'));"
+                        + " const dialogVisible = Array.from(document.querySelectorAll('.modal-dialog .msgprint, .modal-dialog .modal-body')).some(isVisible);"
+                        + " return saved || dialogVisible; }");
     }
 }

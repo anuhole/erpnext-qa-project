@@ -20,6 +20,24 @@ public class CustomerPage {
         form.clickSave();
     }
 
+    public void attemptCreateCustomer(String customerName) {
+        awesomebar.openNewDoc("Customer");
+        form.fillField("customer_name", customerName);
+        form.attemptSave();
+    }
+
+    public void waitForSaveOrErrorDialog() {
+        form.waitForSaveOrErrorDialog();
+    }
+
+    public boolean isErrorDialogVisible() {
+        return form.isErrorDialogVisible();
+    }
+
+    public String getErrorDialogText() {
+        return form.getErrorDialogText();
+    }
+
     public String getCustomerTitle() {
         return form.getFormTitle();
     }
