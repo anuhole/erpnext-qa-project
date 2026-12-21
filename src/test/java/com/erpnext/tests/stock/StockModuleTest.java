@@ -1,7 +1,12 @@
 package com.erpnext.tests.stock;
 
 import com.erpnext.base.BaseTest;
+import com.erpnext.config.ConfigReader;
 import com.erpnext.utils.JsonDataReader;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.options.RequestOptions;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -12,6 +17,9 @@ import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,8 +28,97 @@ import java.util.Map;
 @Feature("Stock Module")
 public class StockModuleTest extends BaseTest {
     private static final Logger LOG = LoggerFactory.getLogger(StockModuleTest.class);
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Object SUPPLIER_LOCK = new Object();
     private static final String DATA_FILE = "stock_data.json";
     private static final double QTY_DELTA = 0.001;
+
+    private String ensureSupplierExists(String supplierName) {
+        synchronized (SUPPLIER_LOCK) {
+            try {
+                JsonNode existing = findSupplier("supplier_name", supplierName);
+                if (existing == null) {
+                    existing = findSupplier("name", supplierName);
+                }
+                if (existing != null) {
+                    if (existing.path("disabled").asInt(0) == 1) {
+                        throw new IllegalStateException("Supplier '" + supplierName + "' exists but is disabled.");
+                    }
+                    return existing.path("name").asText(supplierName);
+                }
+
+                Map<String, Object> payload = new LinkedHashMap<>();
+                payload.put("supplier_name", supplierName);
+                payload.put("supplier_type", "Company");
+                String supplierGroup = findFirstLeafSupplierGroup();
+                if (supplierGroup != null && !supplierGroup.isBlank()) {
+                    payload.put("supplier_group", supplierGroup);
+                }
+
+                RequestOptions options = RequestOptions.create()
+                        .setHeader("Accept", "application/json")
+                        .setHeader("Content-Type", "application/json")
+                        .setData(MAPPER.writeValueAsString(payload));
+                Object csrf = getPage().evaluate("() => window.frappe && window.frappe.csrf_token ? window.frappe.csrf_token : ''");
+                if (csrf != null && !csrf.toString().isBlank()) {
+                    options.setHeader("X-Frappe-CSRF-Token", csrf.toString());
+                }
+
+                String url = getBaseUrl() + "/api/resource/Supplier";
+                APIResponse response = getPage().request().post(url, options);
+                if (!response.ok()) {
+                    throw new IllegalStateException("Failed to create Supplier '" + supplierName
+                            + "' (HTTP " + response.status() + "): " + response.text());
+                }
+                String createdName = MAPPER.readTree(response.text()).path("data").path("name").asText(supplierName);
+                LOG.info("Created missing prerequisite Supplier '{}' (doc name '{}')", supplierName, createdName);
+                return createdName;
+            } catch (RuntimeException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to verify or create Supplier '" + supplierName + "'", e);
+            }
+        }
+    }
+
+    private JsonNode findSupplier(String field, String value) throws Exception {
+        String filters = "[[\"" + field + "\",\"=\",\"" + escapeJson(value) + "\"]]";
+        String fields = "[\"name\",\"disabled\"]";
+        String url = getBaseUrl() + "/api/resource/Supplier?filters=" + encode(filters)
+                + "&fields=" + encode(fields) + "&limit_page_length=1";
+        APIResponse response = getPage().request().get(url);
+        if (!response.ok()) {
+            throw new IllegalStateException("Supplier lookup failed (HTTP " + response.status() + "): " + response.text());
+        }
+        JsonNode data = MAPPER.readTree(response.text()).path("data");
+        return data.isArray() && data.size() > 0 ? data.get(0) : null;
+    }
+
+    private String findFirstLeafSupplierGroup() throws Exception {
+        String filters = "[[\"is_group\",\"=\",0]]";
+        String fields = "[\"name\"]";
+        String url = getBaseUrl() + "/api/resource/Supplier%20Group?filters=" + encode(filters)
+                + "&fields=" + encode(fields) + "&limit_page_length=1";
+        APIResponse response = getPage().request().get(url);
+        if (!response.ok()) {
+            return null;
+        }
+        JsonNode data = MAPPER.readTree(response.text()).path("data");
+        return data.isArray() && data.size() > 0 ? data.get(0).path("name").asText(null) : null;
+    }
+
+    private String getBaseUrl() {
+        String baseUrl = ConfigReader.getBaseUrl();
+        return baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+    }
+
+    private String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    private String escapeJson(String value) {
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
 
     private String createUniqueStockItem(String tag, Map<String, String> defaults) {
         String itemCode = defaults.get("itemPrefix") + "-" + tag + "-" + System.currentTimeMillis();
@@ -51,8 +148,10 @@ public class StockModuleTest extends BaseTest {
         itemPage().createItem(itemCode, defaults.get("itemName"),
                 defaults.get("itemGroup"), defaults.get("uom"), true);
         itemPage().reloadCurrentItem();
-        Assert.assertTrue(itemPage().getItemTitle().contains(itemCode),
-                "TC_STOCK_001: Expected reloaded Item title to contain " + itemCode);
+        Assert.assertEquals(itemPage().getDocumentName(), itemCode,
+                "TC_STOCK_001: Expected reloaded Item document name to match " + itemCode);
+        Assert.assertTrue(itemPage().getItemTitle().contains(defaults.get("itemName")),
+                "TC_STOCK_001: Expected reloaded Item title to contain " + defaults.get("itemName"));
         Assert.assertTrue(itemPage().isMaintainStockChecked(),
                 "TC_STOCK_001: Expected Maintain Stock (is_stock_item) to be enabled.");
         Assert.assertTrue(itemPage().isItemInList(itemCode),
@@ -226,8 +325,9 @@ public class StockModuleTest extends BaseTest {
         String warehouse = defaults.get("sourceWarehouse");
         double before = stockReportPage().getBinStockQty(itemCode, warehouse);
         double qty = Double.parseDouble(data.get("qty"));
+        String supplier = ensureSupplierExists(defaults.get("supplier"));
         purchaseReceiptPage().createPurchaseReceipt(
-                defaults.get("supplier"), itemCode, data.get("qty"), data.get("rate"), warehouse);
+                supplier, itemCode, data.get("qty"), data.get("rate"), warehouse);
         Assert.assertEquals(purchaseReceiptPage().getStatus(), data.get("expectedStatus"),
                 "TC_STOCK_011: Expected submitted Purchase Receipt status to be To Bill.");
         Assert.assertEquals(stockReportPage().getBinStockQty(itemCode, warehouse) - before, qty, QTY_DELTA,
@@ -340,8 +440,9 @@ public class StockModuleTest extends BaseTest {
         Assert.assertEquals(materialRequestPage().getStatus(), "Pending",
                 "TC_STOCK_016: Expected Material Request status to be Pending.");
 
+        String supplier = ensureSupplierExists(defaults.get("supplier"));
         purchaseReceiptPage().createPurchaseReceipt(
-                defaults.get("supplier"), itemCode, data.get("qty"), data.get("purchaseRate"), source);
+                supplier, itemCode, data.get("qty"), data.get("purchaseRate"), source);
         Assert.assertEquals(purchaseReceiptPage().getStatus(), "To Bill",
                 "TC_STOCK_016: Expected Purchase Receipt status to be To Bill.");
 

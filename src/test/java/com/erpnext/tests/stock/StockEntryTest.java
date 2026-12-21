@@ -16,7 +16,10 @@ public class StockEntryTest extends BaseTest {
 
     @Test(groups = {"stock"})
     public void testMaterialIssueFlow() {
-        stockEntryPage().createMaterialIssue("Stores - C", "Test Item", "1");
+        String itemCode = "STOCK-ISSUE-" + System.currentTimeMillis();
+        itemPage().createItem(itemCode, "Products", "Nos", true);
+        stockEntryPage().createMaterialReceipt("Stores - C", itemCode, "5", "100");
+        stockEntryPage().createMaterialIssue("Stores - C", itemCode, "1");
         Assert.assertEquals(stockEntryPage().getStatus(), "Submitted");
     }
 }

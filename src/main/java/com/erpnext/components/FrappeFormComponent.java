@@ -3,6 +3,7 @@ package com.erpnext.components;
 import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitForSelectorState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +27,7 @@ public class FrappeFormComponent {
 
     public void selectLinkField(String fieldname, String value) {
         LOG.info("Selecting link field '{}' = '{}'", fieldname, value);
+        WaitUtils.waitForAjax(page);
         Locator container = page.locator("[data-fieldname='" + fieldname + "']:visible").first();
         Locator input = container.locator("input:visible").first();
 
@@ -34,17 +36,42 @@ public class FrappeFormComponent {
         input.fill("");
         input.pressSequentially(value, new Locator.PressSequentiallyOptions().setDelay(30));
 
-        Locator option = container.locator("ul[role='listbox'] [role='option'], ul[role='listbox'] li, ul.awesomplete [role='option'], ul.awesomplete li")
+        String listId = input.getAttribute("aria-owns");
+        Locator listScope = (listId != null && !listId.isBlank())
+                ? page.locator("#" + listId.trim().split("\\s+")[0])
+                : container.locator("ul[role='listbox'], ul.awesomplete");
+        Locator option = listScope.locator("[role='option'], li")
                 .filter(new Locator.FilterOptions().setHasText(value))
                 .first();
         try {
-            option.waitFor(new Locator.WaitForOptions().setTimeout(5000));
+            option.waitFor(new Locator.WaitForOptions().setTimeout(8000));
             option.click();
         } catch (Exception e) {
             LOG.warn("Dropdown option not clicked for '{}', falling back to Enter", value);
             input.press("Enter");
         }
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
+
+        // Dismiss any still-open (or reopened) dropdown and blur the input so it cannot intercept clicks on lower fields.
+        Locator openOptions = listScope.locator("[role='option']:visible, li:visible");
+        if (openOptions.count() == 0) {
+            openOptions = container.locator("[role='option']:visible, li:visible");
+        }
+        boolean dropdownOpen = openOptions.count() > 0;
+        if (dropdownOpen) {
+            page.keyboard().press("Escape");
+        }
+        input.blur();
+        if (dropdownOpen) {
+            try {
+                openOptions.first().waitFor(new Locator.WaitForOptions()
+                        .setState(WaitForSelectorState.HIDDEN)
+                        .setTimeout(2000));
+            } catch (Exception ignored) {
+                LOG.debug("Dropdown for '{}' did not hide immediately after Escape/blur", fieldname);
+            }
+        }
         WaitUtils.waitForAjax(page);
     }
 
@@ -138,8 +165,14 @@ public class FrappeFormComponent {
         LOG.info("Attempting to submit form");
         page.locator(".primary-action:has-text('Submit'):visible").first().click();
         Locator yesButton = page.locator(".modal-footer .btn-primary:has-text('Yes'):visible, .modal-footer button:has-text('Yes'):visible").first();
-        if (yesButton.isVisible()) {
+        try {
+            yesButton.waitFor(new Locator.WaitForOptions().setTimeout(5000));
             yesButton.click();
+            yesButton.waitFor(new Locator.WaitForOptions()
+                    .setState(WaitForSelectorState.HIDDEN)
+                    .setTimeout(5000));
+        } catch (Exception e) {
+            LOG.debug("No submit confirmation dialog completed: {}", e.getMessage());
         }
         WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
@@ -202,9 +235,23 @@ public class FrappeFormComponent {
     }
 
     public String getFormTitle() {
-        Locator title = page.locator(".page-head .page-title .es-breadcrumbs__item[aria-current='page'] .es-breadcrumbs__label:visible, .page-head .page-title .es-breadcrumbs__label:visible, .title-text:visible").first();
-        title.waitFor();
-        return title.innerText().trim();
+        Locator anyTitle = page.locator(
+                ".page-head .page-title .es-breadcrumbs__item[aria-current='page'] .es-breadcrumbs__label:visible, "
+                        + ".page-head .page-title .es-breadcrumbs__label:visible, "
+                        + ".title-text:visible").first();
+        anyTitle.waitFor();
+
+        // Prefer the active page breadcrumb instead of .first() across the union selector, which picks the doctype breadcrumb.
+        Locator currentBreadcrumb = page.locator(
+                ".page-head .page-title .es-breadcrumbs__item[aria-current='page'] .es-breadcrumbs__label:visible").last();
+        if (currentBreadcrumb.count() > 0) {
+            return currentBreadcrumb.innerText().trim();
+        }
+        Locator breadcrumbLabels = page.locator(".page-head .page-title .es-breadcrumbs__label:visible");
+        if (breadcrumbLabels.count() > 0) {
+            return breadcrumbLabels.last().innerText().trim();
+        }
+        return page.locator(".title-text:visible").first().innerText().trim();
     }
 
     public String getFieldValue(String fieldname) {

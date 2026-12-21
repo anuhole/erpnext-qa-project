@@ -76,6 +76,11 @@ public class ItemPage {
                 .count() > 0;
     }
 
+    public String getDocumentName() {
+        Object name = page.evaluate("() => window.cur_frm && window.cur_frm.doc ? window.cur_frm.doc.name : ''");
+        return name == null ? "" : name.toString().trim();
+    }
+
     public String getErrorDialogText() {
         return form.getErrorDialogText();
     }
