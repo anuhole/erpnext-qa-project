@@ -63,9 +63,12 @@ public abstract class BaseTest {
     }
 
     protected LoginPage loginPage() { return pages().loginPage; }
+    protected ChartOfAccountsPage chartOfAccountsPage() { return pages().chartOfAccountsPage; }
     protected SalesInvoicePage salesInvoicePage() { return pages().salesInvoicePage; }
     protected PurchaseInvoicePage purchaseInvoicePage() { return pages().purchaseInvoicePage; }
     protected PaymentEntryPage paymentEntryPage() { return pages().paymentEntryPage; }
+    protected JournalEntryPage journalEntryPage() { return pages().journalEntryPage; }
+    protected AccountingReportPage accountingReportPage() { return pages().accountingReportPage; }
     protected QuotationPage quotationPage() { return pages().quotationPage; }
     protected SalesOrderPage salesOrderPage() { return pages().salesOrderPage; }
     protected DeliveryNotePage deliveryNotePage() { return pages().deliveryNotePage; }
@@ -96,9 +99,12 @@ public abstract class BaseTest {
 
     private static final class PageObjects {
         final LoginPage loginPage;
+        final ChartOfAccountsPage chartOfAccountsPage;
         final SalesInvoicePage salesInvoicePage;
         final PurchaseInvoicePage purchaseInvoicePage;
         final PaymentEntryPage paymentEntryPage;
+        final JournalEntryPage journalEntryPage;
+        final AccountingReportPage accountingReportPage;
         final QuotationPage quotationPage;
         final SalesOrderPage salesOrderPage;
         final DeliveryNotePage deliveryNotePage;
@@ -115,9 +121,12 @@ public abstract class BaseTest {
 
         PageObjects(Page page) {
             this.loginPage = new LoginPage(page);
+            this.chartOfAccountsPage = new ChartOfAccountsPage(page);
             this.salesInvoicePage = new SalesInvoicePage(page);
             this.purchaseInvoicePage = new PurchaseInvoicePage(page);
             this.paymentEntryPage = new PaymentEntryPage(page);
+            this.journalEntryPage = new JournalEntryPage(page);
+            this.accountingReportPage = new AccountingReportPage(page);
             this.quotationPage = new QuotationPage(page);
             this.salesOrderPage = new SalesOrderPage(page);
             this.deliveryNotePage = new DeliveryNotePage(page);

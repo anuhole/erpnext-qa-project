@@ -80,7 +80,26 @@ public class FrappeFormComponent {
     }
 
     public void setDate(String fieldname, String dateValue) {
-        fillField(fieldname, normalizeDateForFrappe(dateValue));
+        LOG.info("Setting date field '{}' = '{}'", fieldname, dateValue);
+        dismissDatePickers();
+        Locator input = page.locator("[data-fieldname='" + fieldname + "'] input:visible").first();
+        input.waitFor();
+        input.fill(normalizeDateForFrappe(dateValue));
+        input.dispatchEvent("change");
+        input.press("Escape");
+        // Avoid pressing Tab: on Invoices it jumps into posting_time and opens the floating timepicker over due_date.
+        input.blur();
+        dismissDatePickers();
+        WaitUtils.waitForAjax(page);
+    }
+
+    private void dismissDatePickers() {
+        page.evaluate("() => {"
+                + " const container = document.getElementById('datepickers-container');"
+                + " if (container) {"
+                + "   container.querySelectorAll('.datepicker.active').forEach(el => el.classList.remove('active'));"
+                + " }"
+                + "}");
     }
 
     private String normalizeDateForFrappe(String dateValue) {

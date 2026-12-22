@@ -1,0 +1,104 @@
+{
+  "defaults": {
+    "customer": "CUST-AUTO-001",
+    "supplier": "SUPP-AUTO-001",
+    "itemCode": "ITEM-AUTO-001",
+    "itemName": "Automation Accounting Service Item",
+    "itemGroup": "Services",
+    "fallbackItemGroup": "All Item Groups",
+    "uom": "Nos",
+    "preferredModeOfPayment": "Bank Draft",
+    "fallbackModeOfPayment": "Cash",
+    "postingDate": "2026-12-22",
+    "dueDate": "2026-12-22",
+    "fiscalYear": "2026-2027",
+    "periodicity": "Yearly"
+  },
+  "chartOfAccounts": {
+    "newAccountPrefix": "Office Software Expense",
+    "parentAccount": "Indirect Expenses",
+    "isGroup": "0",
+    "accountType": "Expense Account",
+    "negativeParentAccount": "Direct Expenses"
+  },
+  "salesInvoice": {
+    "qty": "2",
+    "rate": "1000",
+    "expectedTotal": "2000",
+    "expectedStatus": "Unpaid",
+    "missingCustomerQty": "1",
+    "missingCustomerRate": "500"
+  },
+  "salesInvoiceTax": {
+    "qty": "1",
+    "rate": "1000",
+    "taxRate": "18",
+    "taxTemplatePrefix": "AUTO-TAX-18",
+    "taxAccountName": "AUTO Output Tax 18%",
+    "expectedTaxAmount": "180",
+    "expectedGrandTotal": "1180"
+  },
+  "cancelSalesInvoice": {
+    "qty": "1",
+    "rate": "1000",
+    "expectedStatus": "Cancelled"
+  },
+  "purchaseInvoice": {
+    "qty": "5",
+    "rate": "400",
+    "expectedTotal": "2000",
+    "expectedStatus": "Unpaid",
+    "missingSupplierQty": "1",
+    "missingSupplierRate": "200"
+  },
+  "paymentReceiveFull": {
+    "invoiceQty": "2",
+    "invoiceRate": "1000",
+    "paidAmount": "2000",
+    "expectedInvoiceStatus": "Paid",
+    "expectedPaymentStatus": "Submitted"
+  },
+  "paymentPayPartial": {
+    "invoiceQty": "5",
+    "invoiceRate": "400",
+    "invoiceTotal": "2000",
+    "paidAmount": "800",
+    "expectedOutstanding": "1200",
+    "expectedInvoiceStatus": "Partly Paid"
+  },
+  "paymentOverpayment": {
+    "invoiceQty": "1",
+    "invoiceRate": "1000",
+    "outstandingAmount": "1000",
+    "paidAmount": "1500",
+    "allocatedAmount": "1500"
+  },
+  "journalEntry": {
+    "expenseAccountBaseName": "Office Expense",
+    "cashAccountBaseName": "Cash",
+    "balancedAmount": "500",
+    "unbalancedDebit": "1000",
+    "unbalancedCredit": "800",
+    "unbalancedDifference": "200"
+  },
+  "reports": {
+    "fiscalYear": "2026-2027",
+    "periodicity": "Yearly",
+    "trialBalanceFromDate": "2026-04-01",
+    "trialBalanceToDate": "2026-12-21",
+    "pnlIncomeQty": "2",
+    "pnlIncomeRate": "1000",
+    "pnlExpenseQty": "1",
+    "pnlExpenseRate": "400",
+    "arInvoiceQty": "2",
+    "arInvoiceRate": "1000",
+    "apInvoiceQty": "5",
+    "apInvoiceRate": "400"
+  },
+  "accountingPeriod": {
+    "periodNamePrefix": "AUTO-CLOSED-PERIOD",
+    "restrictedDoctype": "Sales Invoice",
+    "itemQty": "1",
+    "itemRate": "500"
+  }
+}
