@@ -50,13 +50,12 @@ public class SellingModuleTest extends BaseTest {
             description = "TC_SELLING_002: Direct Sales Order creation and submission")
     @Story("TC_SELLING_002 - Direct Sales Order")
     @Severity(SeverityLevel.CRITICAL)
-    public void testTC_SELLING_002_DirectSalesOrderCreation() throws InterruptedException {
+    public void testTC_SELLING_002_DirectSalesOrderCreation()  {
         Map<String, String> data = JsonDataReader.getTestData(DATA_FILE, "directSalesOrder");
         LOG.info("Running TC_SELLING_002 with data: {}", data);
         salesOrderPage().createOrder(data.get("customer"), data.get("deliveryDate"), data.get("itemCode"),
                 data.get("qty"), data.get("rate"));
         salesOrderPage().submit();
-        Thread.sleep(1000);
         Assert.assertEquals(salesOrderPage().getStatus(), data.get("expectedStatus"),
                 "TC_SELLING_002: Unexpected submitted Sales Order status.");
     }
