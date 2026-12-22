@@ -12,22 +12,22 @@
             <!-- <class name="com.erpnext.tests.accounting.SalesInvoiceTest"/> -->
         </classes>
     </test>
- <!--   <test name="Selling Tests">
+    <test name="Selling Tests">
         <groups><run><include name="selling"/></run></groups>
         <classes>
             <class name="com.erpnext.tests.selling.SalesOrderTest"/>
             <class name="com.erpnext.tests.selling.SellingModuleTest"/>
         </classes>
+    </test>
+<!--    <test name="Buying Tests">
+        <groups><run><include name="buying"/></run></groups>
+        <classes><class name="com.erpnext.tests.buying.PurchaseOrderTest"/></classes>
     </test>-->
-<!--    <test name="Buying Tests">-->
-<!--        <groups><run><include name="buying"/></run></groups>-->
-<!--        <classes><class name="com.erpnext.tests.buying.PurchaseOrderTest"/></classes>-->
-<!--    </test>-->
-  <!--  <test name="Stock Tests">
+    <test name="Stock Tests">
         <groups><run><include name="stock"/></run></groups>
         <classes>
             <class name="com.erpnext.tests.stock.StockEntryTest"/>
             <class name="com.erpnext.tests.stock.StockModuleTest"/>
         </classes>
-    </test>-->
+    </test>
 </suite>

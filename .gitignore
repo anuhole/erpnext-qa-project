@@ -9,7 +9,6 @@ auth-state.json
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
-src/test/resources/config.properties
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
