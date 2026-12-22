@@ -1,0 +1,83 @@
+{
+  "defaults": {
+    "supplier": "Apex Industrial Supplies Pvt. Ltd.",
+    "supplierGroup": "Raw Material",
+    "supplierType": "Company",
+    "itemCode": "ITEM-001",
+    "secondItemCode": "ITEM-002",
+    "itemName": "Apex Raw Material Item",
+    "itemGroup": "Raw Material",
+    "uom": "Nos",
+    "qty": "20",
+    "rate": "450"
+  },
+  "materialRequest": {
+    "purpose": "Purchase",
+    "qty": "20",
+    "expectedStatus": "Pending"
+  },
+  "rfqAndQuotation": {
+    "qty": "20",
+    "rate": "450",
+    "expectedGrandTotal": "9000.0"
+  },
+  "purchaseOrder": {
+    "qty": "20",
+    "rate": "450",
+    "expectedGrandTotal": "9000.0",
+    "expectedStatus": "To Receive and Bill"
+  },
+  "multiItemOrder": {
+    "qty1": "10",
+    "rate1": "450",
+    "qty2": "5",
+    "rate2": "200",
+    "expectedGrandTotal": "5500.0",
+    "expectedStatus": "To Receive and Bill"
+  },
+  "purchaseReceipt": {
+    "qty": "20",
+    "rate": "450",
+    "expectedStatus": "To Bill"
+  },
+  "partialReceipt": {
+    "orderedQty": "10",
+    "receivedQty": "4",
+    "rate": "450",
+    "expectedPrStatus": "To Bill",
+    "expectedPoStatus": "To Receive and Bill"
+  },
+  "purchaseInvoice": {
+    "qty": "20",
+    "rate": "450",
+    "expectedStatus": "Unpaid",
+    "expectedCompletedStatus": "Completed"
+  },
+  "negative": {
+    "orderedQty": "10",
+    "overReceiptQty": "15",
+    "overBillingQty": "15",
+    "zeroQty": "0",
+    "pastDate": "2020-01-01"
+  },
+  "paymentEntry": {
+    "qty": "20",
+    "rate": "450",
+    "preferredMode": "Cash",
+    "fallbackMode": "Bank Draft",
+    "expectedPaymentStatus": "Submitted",
+    "expectedInvoiceStatus": "Paid"
+  },
+  "dataDrivenOrders": [
+    {
+      "qty": "5",
+      "rate": "450",
+      "expectedStatus": "To Receive and Bill"
+    },
+    {
+      "qty": "12",
+      "rate": "300",
+      "expectedStatus": "To Receive and Bill"
+    }
+  ]
+}
