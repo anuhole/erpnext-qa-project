@@ -7,27 +7,40 @@ import com.erpnext.pages.accounting.*;
 import com.erpnext.pages.buying.*;
 import com.erpnext.pages.selling.*;
 import com.erpnext.pages.stock.*;
-import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.TimeoutError;
+import com.microsoft.playwright.options.LoadState;
+import com.microsoft.playwright.options.WaitUntilState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.ITestResult;
 import org.testng.annotations.*;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 /** Common Playwright lifecycle and thread-local page objects for TestNG tests. */
 public abstract class BaseTest {
     private static final Logger LOG = LoggerFactory.getLogger(BaseTest.class);
     private static final Object AUTH_LOCK = new Object();
     private static final ThreadLocal<PageObjects> PAGE_OBJECTS = new ThreadLocal<>();
+    private static final double MIN_INITIAL_NAV_TIMEOUT_MS = 60_000.0;
+    private static final int INITIAL_NAV_MAX_ATTEMPTS = 2;
+    private static final long WARMUP_TIMEOUT_SECONDS = 60L;
+    private static final long RETRY_BACKOFF_MS = 2_000L;
 
     @BeforeSuite(alwaysRun = true)
     public void beforeSuite() {
         ConfigReader.load();
         LOG.info("Suite started against {}", ConfigReader.getBaseUrl());
+        warmUpServer();
     }
 
     @BeforeMethod(alwaysRun = true)
@@ -37,8 +50,7 @@ public abstract class BaseTest {
         Page page = PlaywrightFactory.initBrowser(hasSavedAuth);
         PAGE_OBJECTS.set(new PageObjects(page));
         if (hasSavedAuth) {
-            page.navigate(ConfigReader.getBaseUrl() + "/desk");
-            WaitUtils.waitForNetworkIdle(page);
+            navigateToDesk(page);
             loginPage().waitForLoginOrDesk();
             if (!loginPage().isLoggedIn()) {
                 synchronized (AUTH_LOCK) {
@@ -52,6 +64,82 @@ public abstract class BaseTest {
                 PlaywrightFactory.saveStorageState();
             }
         }
+    }
+
+    private void navigateToDesk(Page page) {
+        String deskUrl = normalizeBaseUrl(ConfigReader.getBaseUrl()) + "/desk";
+        double navTimeout = Math.max(ConfigReader.getTimeout(), MIN_INITIAL_NAV_TIMEOUT_MS);
+        for (int attempt = 1; attempt <= INITIAL_NAV_MAX_ATTEMPTS; attempt++) {
+            try {
+                page.navigate(deskUrl, new Page.NavigateOptions()
+                        .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
+                        .setTimeout(navTimeout));
+                page.waitForLoadState(LoadState.NETWORKIDLE,
+                        new Page.WaitForLoadStateOptions().setTimeout(navTimeout));
+                return;
+            } catch (TimeoutError e) {
+                if (attempt == INITIAL_NAV_MAX_ATTEMPTS) {
+                    throw e;
+                }
+                LOG.warn("Timed out loading {} on attempt {}/{}; retrying...",
+                        deskUrl, attempt, INITIAL_NAV_MAX_ATTEMPTS);
+                sleepQuietly(RETRY_BACKOFF_MS);
+            }
+        }
+    }
+
+    private void warmUpServer() {
+        String warmUpUrl = normalizeBaseUrl(ConfigReader.getBaseUrl()) + "/login";
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+        long deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(WARMUP_TIMEOUT_SECONDS);
+        int attempt = 0;
+        while (System.nanoTime() < deadlineNanos) {
+            attempt++;
+            try {
+                HttpRequest request = HttpRequest.newBuilder(URI.create(warmUpUrl))
+                        .timeout(Duration.ofSeconds(15))
+                        .GET()
+                        .build();
+                HttpResponse<Void> response = client.send(request, HttpResponse.BodyHandlers.discarding());
+                if (response.statusCode() < 500) {
+                    LOG.info("ERPNext warm-up succeeded (HTTP {}) on attempt {} at {}",
+                            response.statusCode(), attempt, warmUpUrl);
+                    return;
+                }
+                LOG.warn("ERPNext warm-up returned HTTP {} on attempt {}; retrying...",
+                        response.statusCode(), attempt);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                LOG.warn("ERPNext warm-up interrupted: {}", e.getMessage());
+                return;
+            } catch (Exception e) {
+                LOG.warn("ERPNext warm-up attempt {} failed ({}); retrying...", attempt, e.getMessage());
+            }
+            if (!sleepQuietly(RETRY_BACKOFF_MS)) {
+                return;
+            }
+        }
+        LOG.warn("ERPNext warm-up did not receive a <500 response within {}s at {}; continuing to tests.",
+                WARMUP_TIMEOUT_SECONDS, warmUpUrl);
+    }
+
+    private static boolean sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    private static String normalizeBaseUrl(String baseUrl) {
+        return baseUrl != null && baseUrl.endsWith("/")
+                ? baseUrl.substring(0, baseUrl.length() - 1)
+                : baseUrl;
     }
 
     private PageObjects pages() {

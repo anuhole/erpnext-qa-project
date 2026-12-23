@@ -4,6 +4,7 @@ import com.erpnext.components.AwesomebarComponent;
 import com.erpnext.components.ChildTableComponent;
 import com.erpnext.components.FrappeFormComponent;
 import com.erpnext.utils.WaitUtils;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 
 /** Page Object for Purchase Order. */
@@ -109,9 +110,23 @@ public class PurchaseOrderPage {
 
     public void cancelOrder() {
         page.locator("button[data-label='Cancel']:visible").first().click();
-        page.locator(".modal-dialog:visible button.btn-modal-primary, .modal-dialog:visible button.btn-primary, .modal-dialog:visible button:has-text('Yes')")
-    .first().click();
+        Locator confirmButton = page.locator(
+                ".modal-dialog:visible button.btn-modal-primary, "
+                        + ".modal-dialog:visible button.btn-primary, "
+                        + ".modal-dialog:visible button:has-text('Yes')")
+                .first();
+        confirmButton.waitFor();
+        confirmButton.click();
+        WaitUtils.waitForFreezeToDisappear(page);
         WaitUtils.waitForNetworkIdle(page);
+        WaitUtils.waitForAjax(page);
+        page.waitForFunction(
+                "() => { const isVisible = el => el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden';"
+                        + " const pills = Array.from(document.querySelectorAll('.page-head .page-indicator-pill, .page-head [data-testid=\"page-status\"], .page-head .indicator-pill')).filter(isVisible);"
+                        + " return window.cur_frm && window.cur_frm.doc && window.cur_frm.doc.docstatus === 2"
+                        + " && pills.length > 0 && pills[0].innerText.trim().includes('Cancelled'); }",
+                null,
+                new Page.WaitForFunctionOptions().setTimeout(15000));
     }
 
     public void amendAndResubmitOrder(String updatedQty) {
