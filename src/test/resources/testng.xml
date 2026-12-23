@@ -21,7 +21,11 @@
     <test name="Buying Tests">
         <groups><run><include name="buying"/></run></groups>
         <classes><class name="com.erpnext.tests.buying.PurchaseOrderTest"/></classes>
+<<<<<<< HEAD
         <classes><class name="com.erpnext.tests.buying.BuyingModuleTest"/></classes>
+=======
+        <class name="com.erpnext.tests.buying.BuyingModuleTest"/>
+>>>>>>> e3729bad0c456594698bae2314a910e7293a9896
     </test>
     <test name="Stock Tests">
         <groups><run><include name="stock"/></run></groups>
