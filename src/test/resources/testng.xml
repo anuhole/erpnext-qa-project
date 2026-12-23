@@ -21,6 +21,7 @@
     <test name="Buying Tests">
         <groups><run><include name="buying"/></run></groups>
         <classes><class name="com.erpnext.tests.buying.PurchaseOrderTest"/></classes>
+        <classes><class name="com.erpnext.tests.buying.BuyingModuleTest"/></classes>
     </test>
     <test name="Stock Tests">
         <groups><run><include name="stock"/></run></groups>

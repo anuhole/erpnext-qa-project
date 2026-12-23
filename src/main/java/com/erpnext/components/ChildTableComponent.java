@@ -30,8 +30,9 @@ public class ChildTableComponent {
                 Locator rowLocator = getRow(table, row);
                 Locator input = rowLocator.locator("input[data-fieldname='" + column + "']").first();
                 if (input.count() == 0 || !input.isVisible()) {
-                    rowLocator.locator("[data-fieldname='" + column + "']").first()
-                            .click(new Locator.ClickOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
+                    Locator cell = rowLocator.locator("[data-fieldname='" + column + "']").first();
+                    scrollCellIntoView(cell);
+                    cell.click(new Locator.ClickOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
                 }
                 input.waitFor(new Locator.WaitForOptions()
                         .setState(WaitForSelectorState.VISIBLE)
@@ -49,6 +50,7 @@ public class ChildTableComponent {
                 }
                 LOG.warn("Retrying {}[{}].{} value entry (attempt {}/{}): {}",
                         table, row, column, attempt + 1, MAX_CELL_ATTEMPTS, e.getMessage());
+                dismissLingeringDropdowns();
                 WaitUtils.waitForAjax(page);
             }
         }
@@ -59,11 +61,13 @@ public class ChildTableComponent {
         WaitUtils.waitForAjax(page);
         for (int attempt = 1; attempt <= MAX_CELL_ATTEMPTS; attempt++) {
             try {
+                Locator tableLocator = getTable(table);
                 Locator rowLocator = getRow(table, row);
                 Locator input = rowLocator.locator("input[data-fieldname='" + column + "']").first();
                 if (input.count() == 0 || !input.isVisible()) {
-                    rowLocator.locator("[data-fieldname='" + column + "']").first()
-                            .click(new Locator.ClickOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
+                    Locator cell = rowLocator.locator("[data-fieldname='" + column + "']").first();
+                    scrollCellIntoView(cell);
+                    cell.click(new Locator.ClickOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
                 }
                 input.waitFor(new Locator.WaitForOptions()
                         .setState(WaitForSelectorState.VISIBLE)
@@ -77,8 +81,8 @@ public class ChildTableComponent {
                 String listId = input.getAttribute("aria-owns",
                         new Locator.GetAttributeOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
                 Locator listScope = (listId != null && !listId.isBlank())
-                        ? page.locator("#" + listId)
-                        : getTable(table).locator("ul[role='listbox'], ul.awesomplete");
+                        ? page.locator("#" + listId.trim().split("\\s+")[0])
+                        : tableLocator.locator("ul[role='listbox'], ul.awesomplete");
                 Locator option = listScope.locator("[role='option'], li")
                         .filter(new Locator.FilterOptions().setHasText(value))
                         .first();
@@ -88,6 +92,7 @@ public class ChildTableComponent {
                 option.click(new Locator.ClickOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
                 WaitUtils.waitForNetworkIdle(page);
                 WaitUtils.waitForAjax(page);
+                dismissOpenDropdown(listScope, tableLocator, input, table + "[" + row + "]." + column);
                 return;
             } catch (PlaywrightException e) {
                 if (attempt == MAX_CELL_ATTEMPTS || !isRetryableGridError(e)) {
@@ -95,7 +100,69 @@ public class ChildTableComponent {
                 }
                 LOG.warn("Retrying {}[{}].{} link selection (attempt {}/{}): {}",
                         table, row, column, attempt + 1, MAX_CELL_ATTEMPTS, e.getMessage());
+                dismissLingeringDropdowns();
                 WaitUtils.waitForAjax(page);
+            }
+        }
+    }
+
+    private void scrollCellIntoView(Locator cell) {
+        try {
+            cell.evaluate("el => el.scrollIntoView({ block: 'center', inline: 'nearest' })");
+        } catch (PlaywrightException e) {
+            LOG.debug("Could not center-scroll child table cell: {}", e.getMessage());
+        }
+    }
+
+    private void dismissOpenDropdown(Locator listScope, Locator container, Locator input, String label) {
+        // Dismiss any still-open (or reopened) dropdown and blur the input so it cannot intercept clicks on lower fields.
+        Locator openOptions = listScope.locator("[role='option']:visible, li:visible");
+        if (openOptions.count() == 0) {
+            openOptions = container.locator("[role='option']:visible, li:visible");
+        }
+        boolean dropdownOpen = openOptions.count() > 0;
+        if (dropdownOpen && page.locator(".modal-dialog:visible").count() == 0) {
+            page.keyboard().press("Escape");
+        }
+        try {
+            if (input.count() > 0 && input.isVisible()) {
+                input.blur(new Locator.BlurOptions().setTimeout(CELL_ACTION_TIMEOUT_MS));
+            }
+        } catch (PlaywrightException ignored) {
+            LOG.debug("Input for '{}' could not be blurred after selection", label);
+        }
+        if (dropdownOpen) {
+            try {
+                openOptions.first().waitFor(new Locator.WaitForOptions()
+                        .setState(WaitForSelectorState.HIDDEN)
+                        .setTimeout(2000));
+            } catch (Exception ignored) {
+                LOG.debug("Dropdown for '{}' did not hide immediately after Escape/blur", label);
+            }
+        }
+        WaitUtils.waitForAjax(page);
+    }
+
+    private void dismissLingeringDropdowns() {
+        Locator openOptions = page.locator(
+                "[data-fieldtype='Link'] ul[role='listbox'] [role='option']:visible, "
+                        + "[data-fieldtype='Link'] ul.awesomplete li:visible, "
+                        + ".awesomplete ul[role='listbox'] [role='option']:visible");
+        if (openOptions.count() > 0) {
+            if (page.locator(".modal-dialog:visible").count() == 0) {
+                page.keyboard().press("Escape");
+            }
+            try {
+                page.evaluate("() => { if (document.activeElement && typeof document.activeElement.blur === 'function') { document.activeElement.blur(); } }");
+            } catch (PlaywrightException ignored) {
+                LOG.debug("Could not blur active element while dismissing lingering dropdown");
+            }
+            try {
+                openOptions.first().waitFor(new Locator.WaitForOptions()
+                        .setState(WaitForSelectorState.HIDDEN)
+                        .setTimeout(2000));
+            } catch (Exception ignored) {
+                LOG.debug("Lingering dropdown did not hide immediately");
             }
         }
     }

@@ -29,6 +29,14 @@
     "missingCustomerQty": "1",
     "missingCustomerRate": "500"
   },
+  "salesInvoiceData": [
+    {
+      "customer": "Test Customer",
+      "itemCode": "Test Item",
+      "qty": "2",
+      "rate": "1000"
+    }
+  ],
   "salesInvoiceTax": {
     "qty": "1",
     "rate": "1000",

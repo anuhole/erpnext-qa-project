@@ -1,7 +1,7 @@
 package com.erpnext.tests.accounting;
 
 import com.erpnext.base.BaseTest;
-import com.erpnext.utils.ExcelDataReader;
+import com.erpnext.utils.JsonDataReader;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -11,7 +11,7 @@ import java.util.Map;
 public class SalesInvoiceTest extends BaseTest {
     @DataProvider(name = "salesInvoiceData")
     public Object[][] salesInvoiceData() {
-        return ExcelDataReader.getDataProvider("accounting_data.xlsx", "SalesInvoice");
+        return JsonDataReader.getArrayDataProvider("accounting_data.json", "salesInvoiceData");
     }
 
     @Test(groups = {"accounting"}, dataProvider = "salesInvoiceData")
