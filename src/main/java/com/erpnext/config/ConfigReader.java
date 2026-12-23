@@ -46,4 +46,21 @@ public final class ConfigReader {
         String value = get("authStatePath");
         return value == null || value.isBlank() ? "auth-state.json" : value;
     }
+
+    public static String getApiKey() {
+        return getWithEnvFallback("apiKey", "ERPNEXT_API_KEY");
+    }
+
+    public static String getApiSecret() {
+        return getWithEnvFallback("apiSecret", "ERPNEXT_API_SECRET");
+    }
+
+    private static String getWithEnvFallback(String key, String envVar) {
+        if (!loaded) load();
+        String systemValue = System.getProperty(key);
+        if (systemValue != null && !systemValue.isBlank()) return systemValue;
+        String envValue = System.getenv(envVar);
+        if (envValue != null && !envValue.isBlank()) return envValue;
+        return PROPERTIES.getProperty(key);
+    }
 }

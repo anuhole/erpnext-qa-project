@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="ERPNext API Suite" parallel="none" preserve-order="true">
+    <listeners>
+        <listener class-name="com.erpnext.listeners.TestListener"/>
+    </listeners>
+    <test name="Selling API Tests" preserve-order="true">
+        <classes>
+            <class name="com.erpnext.tests.api.SellingApiTest"/>
+        </classes>
+    </test>
+    <test name="Buying API Tests" preserve-order="true">
+        <classes>
+            <class name="com.erpnext.tests.api.BuyingApiTest"/>
+        </classes>
+    </test>
+    <test name="Stock API Tests" preserve-order="true">
+        <classes>
+            <class name="com.erpnext.tests.api.StockApiTest"/>
+        </classes>
+    </test>
+    <test name="Accounting API Tests" preserve-order="true">
+        <classes>
+            <class name="com.erpnext.tests.api.AccountingApiTest"/>
+        </classes>
+    </test>
+</suite>
