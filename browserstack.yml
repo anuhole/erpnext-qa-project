@@ -1,13 +1,15 @@
 userName: ${BROWSERSTACK_USERNAME}
 accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
 framework: testng
-projectName: ERPNext QA Project
-buildName: erpnext-qa-pipeline
 browserstackLocal: true
-testObservability: true
+
+# ADD / UPDATE THIS LINE:
+parallelsPerPlatform: 1
+
 platforms:
   - os: Windows
     osVersion: 11
-    browserName: chrome
+    browserName: playwright-chromium
     browserVersion: latest
-    parallelsPerPlatform: 1
+
