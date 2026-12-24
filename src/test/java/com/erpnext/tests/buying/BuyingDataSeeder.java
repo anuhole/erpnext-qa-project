@@ -65,6 +65,12 @@ public class BuyingDataSeeder {
         try {
             APIResponse res = page.request().get(baseUrl() + "/api/resource/Global%20Defaults/Global%20Defaults");
             String company = MAPPER.readTree(res.text()).path("data").path("default_company").asText();
+            // Prefer "Stores - ..." first
+            JsonNode stores = queryFirst("Warehouse",
+                    "[[\"is_group\",\"=\",0],[\"disabled\",\"=\",0],[\"company\",\"=\",\"" + esc(company) + "\"],[\"warehouse_name\",\"=\",\"Stores\"]]",
+                    "[\"name\"]");
+            if (stores != null) return stores.path("name").asText();
+
             JsonNode wh = queryFirst("Warehouse",
                     "[[\"is_group\",\"=\",0],[\"disabled\",\"=\",0],[\"company\",\"=\",\"" + esc(company) + "\"]]",
                     "[\"name\"]");

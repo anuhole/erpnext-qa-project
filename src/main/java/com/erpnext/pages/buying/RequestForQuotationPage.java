@@ -29,6 +29,7 @@ public class RequestForQuotationPage {
         awesomebar.openNewDoc("Request for Quotation");
         form.setDate("schedule_date", requiredByDate);
         childTable.selectLinkInCell("suppliers", 0, "supplier", supplier);
+        page.evaluate("() => { const row = window.cur_frm.doc.suppliers[0]; frappe.model.set_value(row.doctype, row.name, 'send_email', 0); }");
         childTable.selectLinkInCell("items", 0, "item_code", itemCode);
         childTable.setCellValue("items", 0, "qty", qty);
         if (warehouse != null && !warehouse.isBlank()) {
