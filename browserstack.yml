@@ -10,3 +10,4 @@ platforms:
     osVersion: 11
     browserName: chrome
     browserVersion: latest
+    parallelsPerPlatform: 1
