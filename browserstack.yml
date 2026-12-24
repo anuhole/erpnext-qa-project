@@ -1,0 +1,12 @@
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+framework: testng
+projectName: ERPNext QA Project
+buildName: erpnext-qa-pipeline
+browserstackLocal: true
+testObservability: true
+platforms:
+  - os: Windows
+    osVersion: 11
+    browserName: chrome
+    browserVersion: latest
