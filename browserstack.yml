@@ -4,7 +4,10 @@ framework: testng
 projectName: ERPNext QA Project
 buildName: erpnext-qa-pipeline
 browserstackLocal: true
+browserstackLocalOptions:
+  forceLocal: true
 testObservability: true
+parallelsPerPlatform: 1
 platforms:
   - os: Windows
     osVersion: 11
