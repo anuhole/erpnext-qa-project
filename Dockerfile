@@ -27,7 +27,7 @@ COPY run-all-tests.sh .
 RUN sed -i 's/\r$//' run-all-tests.sh && chmod +x run-all-tests.sh
 
 # Create output directory for all reports
-RUN mkdir -p /app/reports/jmeter /app/reports/testng
+RUN mkdir -p /app/reports/jmeter /app/reports/testng /app/reports/allure-results
 
 # Default command (can be overridden by Jenkins)
 CMD ["bash"]
