@@ -7,7 +7,7 @@ ENV JMETER_HOME=/opt/apache-jmeter-${JMETER_VERSION}
 ENV PATH="${JMETER_HOME}/bin:${PATH}"
 
 # Install Apache JMeter
-RUN apt-get update && apt-get install -y curl tar unzip ca-certificates && \
+RUN apt-get update && apt-get install -y curl tar ca-certificates && \
     curl -L https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz -o /tmp/jmeter.tgz && \
     tar -xzf /tmp/jmeter.tgz -C /opt && \
     rm /tmp/jmeter.tgz && \
@@ -15,8 +15,8 @@ RUN apt-get update && apt-get install -y curl tar unzip ca-certificates && \
 
 WORKDIR /app
 
-# Copy Maven & BrowserStack configs first to cache dependencies
-COPY pom.xml browserstack.yml ./
+# Copy Maven config first to cache dependencies
+COPY pom.xml ./
 RUN mvn dependency:go-offline -B
 
 # Copy source code (includes src/test/jmeter with .jmx and users.csv)
@@ -27,7 +27,7 @@ COPY run-all-tests.sh .
 RUN sed -i 's/\r$//' run-all-tests.sh && chmod +x run-all-tests.sh
 
 # Create output directory for all reports
-RUN mkdir -p /app/reports/jmeter /app/reports/testng /app/reports/browserstack
+RUN mkdir -p /app/reports/jmeter /app/reports/testng
 
 # Default command (can be overridden by Jenkins)
 CMD ["bash"]
