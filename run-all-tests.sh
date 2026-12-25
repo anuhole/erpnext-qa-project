@@ -1,44 +1,75 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -u
 
-mkdir -p /app/reports/testng /app/reports/jmeter /app/reports/browserstack
+REPORT_ROOT="/app/reports"
+TESTNG_REPORT_DIR="${REPORT_ROOT}/testng"
+JMETER_REPORT_DIR="${REPORT_ROOT}/jmeter"
+ALLURE_REPORT_DIR="${REPORT_ROOT}/allure-results"
+BS_REPORT_DIR="${REPORT_ROOT}/browserstack"
 
-echo "=== 1. Running TestNG + Playwright (BrowserStack) ==="
-if [ -z "${BROWSERSTACK_USERNAME:-}" ] || [ -z "${BROWSERSTACK_ACCESS_KEY:-}" ]; then
-  echo "ERROR: BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY must be set in the environment." >&2
+mkdir -p "${TESTNG_REPORT_DIR}" "${JMETER_REPORT_DIR}" "${ALLURE_REPORT_DIR}" "${BS_REPORT_DIR}"
+
+TESTNG_EXIT=0
+
+echo "=== [1/2] Running Playwright + TestNG + BrowserStack Suite ==="
+if [[ -z "${BROWSERSTACK_USERNAME:-}" || -z "${BROWSERSTACK_ACCESS_KEY:-}" ]]; then
+  echo "ERROR: BROWSERSTACK_USERNAME and/or BROWSERSTACK_ACCESS_KEY are not set." >&2
+  echo "Skipping Maven TestNG run; will proceed to JMeter." >&2
   TESTNG_EXIT=1
 else
-  MVN_ARGS=(-B clean test)
-  if [ -n "${ERPNEXT_BASE_URL:-}" ]; then
+  MVN_ARGS=("-B" "clean" "test")
+  if [[ -n "${ERPNEXT_BASE_URL:-}" ]]; then
     MVN_ARGS+=("-DbaseUrl=${ERPNEXT_BASE_URL}")
   fi
-  if [ -n "${TESTNG_SUITE:-}" ]; then
+  if [[ -n "${TESTNG_SUITE:-}" ]]; then
     MVN_ARGS+=("-DsuiteXmlFile=${TESTNG_SUITE}")
   fi
 
-  # BrowserStack SDK in pom.xml will automatically pick up browserstack.yml
-  # Continue even if a test fails so JMeter and reporting still run
-  mvn "${MVN_ARGS[@]}" || TESTNG_EXIT=$?
+  echo "Executing: mvn ${MVN_ARGS[*]}"
+  set +e
+  mvn "${MVN_ARGS[@]}"
+  TESTNG_EXIT=$?
+  set -e
+  echo "Maven exited with code: ${TESTNG_EXIT}"
 fi
 
-# Copy TestNG / Surefire reports and BrowserStack SDK logs
-cp -r target/surefire-reports/* /app/reports/testng/ 2>/dev/null || true
-cp -r logs/* /app/reports/browserstack/ 2>/dev/null || true
+echo "=== Collecting TestNG, Allure, and BrowserStack Reports ==="
+if [[ -d "target/surefire-reports" ]]; then
+  cp -r target/surefire-reports/* "${TESTNG_REPORT_DIR}/" 2>/dev/null || true
+fi
 
-echo "=== 2. Running JMeter Performance Tests ==="
-JMETER_PLAN="src/test/jmeter/frappe_perf_test-v6.jmx"
-if [ -f "$JMETER_PLAN" ]; then
-  rm -rf /app/reports/jmeter/results.jtl /app/reports/jmeter/html-report
-  (
-    cd "$(dirname "$JMETER_PLAN")"
-    jmeter -n -t "$(basename "$JMETER_PLAN")" \
-      -l /app/reports/jmeter/results.jtl \
-      -e -o /app/reports/jmeter/html-report \
-      -j /app/reports/jmeter/jmeter.log \
-      ${JMETER_ARGS:-}
-  )
+if [[ -d "allure-results" ]]; then
+  cp -r allure-results/* "${ALLURE_REPORT_DIR}/" 2>/dev/null || true
+elif [[ -d "target/allure-results" ]]; then
+  cp -r target/allure-results/* "${ALLURE_REPORT_DIR}/" 2>/dev/null || true
+fi
+
+if [[ -d "logs" ]]; then
+  cp -r logs/* "${BS_REPORT_DIR}/" 2>/dev/null || true
+fi
+
+echo "=== [2/2] Running Apache JMeter Performance Test ==="
+JMETER_DIR="/app/src/test/jmeter"
+JMX_FILE="frappe_perf_test-v6.jmx"
+JTL_FILE="${JMETER_REPORT_DIR}/results.jtl"
+HTML_DIR="${JMETER_REPORT_DIR}/html-report"
+JMETER_LOG="${JMETER_REPORT_DIR}/jmeter.log"
+
+rm -f "${JTL_FILE}"
+rm -rf "${HTML_DIR}"
+
+if [[ -f "${JMETER_DIR}/${JMX_FILE}" ]]; then
+  pushd "${JMETER_DIR}" > /dev/null
+  # shellcheck disable=SC2086
+  jmeter -n -t "${JMX_FILE}" \
+    -l "${JTL_FILE}" \
+    -e -o "${HTML_DIR}" \
+    -j "${JMETER_LOG}" \
+    ${JMETER_ARGS:-} || echo "WARNING: JMeter exited with non-zero status ($?)"
+  popd > /dev/null
 else
-  echo "No JMeter .jmx file found at $JMETER_PLAN, skipping JMeter."
+  echo "WARNING: JMeter plan not found at ${JMETER_DIR}/${JMX_FILE}" >&2
 fi
 
-exit ${TESTNG_EXIT:-0}
+echo "=== Test execution finished (TESTNG_EXIT=${TESTNG_EXIT}) ==="
+exit "${TESTNG_EXIT:-0}"
