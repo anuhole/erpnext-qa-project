@@ -30,4 +30,4 @@ RUN sed -i 's/\r$//' run-all-tests.sh && chmod +x run-all-tests.sh
 RUN mkdir -p /app/reports/jmeter /app/reports/testng /app/reports/allure-results
 
 # Default command (can be overridden by Jenkins)
-CMD ["bash"]
+CMD ["./run-all-tests.sh"]
