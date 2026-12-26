@@ -7,7 +7,7 @@ import org.testng.annotations.Test;
 public class PurchaseOrderTest extends BaseTest {
     @Test(groups = {"buying"})
     public void testMaterialRequestToPurchaseInvoiceFlow() {
-        materialRequestPage().createPurchaseRequest("2026-12-25", "Test Item", "5");
+        materialRequestPage().createPurchaseRequest("2027-01-31", "Test Item", "5");
         materialRequestPage().submit();
         materialRequestPage().makePurchaseOrder();
         purchaseOrderPage().setSupplierAndSave("Test Supplier");
@@ -21,7 +21,7 @@ public class PurchaseOrderTest extends BaseTest {
 
     @Test(groups = {"buying"})
     public void testDirectPurchaseOrderCreation() {
-        purchaseOrderPage().createOrder("Test Supplier", "2026-12-25", "Test Item", "3", "150");
+        purchaseOrderPage().createOrder("Test Supplier", "2027-01-31", "Test Item", "3", "150");
         purchaseOrderPage().submit();
         Assert.assertEquals(purchaseOrderPage().getStatus(), "To Receive and Bill");
     }

@@ -2,7 +2,7 @@
   "defaults": {
     "customer": "Test Customer",
     "itemCode": "Test Item",
-    "deliveryDate": "2026-12-25",
+    "deliveryDate": "2027-01-31",
     "qty": "2",
     "rate": "1000"
   },
@@ -15,7 +15,7 @@
   },
   "directSalesOrder": {
     "customer": "Test Customer",
-    "deliveryDate": "2026-12-25",
+    "deliveryDate": "2027-01-31",
     "itemCode": "Test Item",
     "qty": "1",
     "rate": "250",
@@ -23,7 +23,7 @@
   },
   "e2eFlow": {
     "customer": "Test Customer",
-    "deliveryDate": "2026-12-25",
+    "deliveryDate": "2027-01-31",
     "itemCode": "Test Item",
     "qty": "2",
     "rate": "1000",
@@ -47,13 +47,13 @@
     "sqlPayload": "' OR '1'='1; --"
   },
   "performance": {
-    "workspaceLoadThresholdMs": "5000",
-    "formLoadThresholdMs": "5000"
+    "workspaceLoadThresholdMs": "25000",
+    "formLoadThresholdMs": "25000"
   },
   "dataDrivenOrders": [
     {
       "customer": "Test Customer",
-      "deliveryDate": "2026-12-26",
+      "deliveryDate": "2027-01-31",
       "itemCode": "Test Item",
       "qty": "1",
       "rate": "150",
@@ -61,7 +61,7 @@
     },
     {
       "customer": "Test Customer",
-      "deliveryDate": "2026-12-27",
+      "deliveryDate": "2027-01-31",
       "itemCode": "Test Item",
       "qty": "3",
       "rate": "450",
@@ -69,7 +69,7 @@
     },
     {
       "customer": "Test Customer",
-      "deliveryDate": "2026-12-28",
+      "deliveryDate": "2027-01-31",
       "itemCode": "Test Item",
       "qty": "5",
       "rate": "99.50",

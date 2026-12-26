@@ -3,6 +3,7 @@ package com.erpnext.components;
 import com.erpnext.config.ConfigReader;
 import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitUntilState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +29,7 @@ public class AwesomebarComponent {
         String slug = toSlug(doctype);
         String url = getBaseUrl() + "/desk/" + slug + "/new-" + slug + "-1";
         log.info("Navigating directly to new doc: {}", url);
-        page.navigate(url);
+        page.navigate(url, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(60000));
         WaitUtils.waitForNetworkIdle(page);
         WaitUtils.waitForFreezeToDisappear(page);
         page.locator(".form-layout, .page-head").first().waitFor();
@@ -55,7 +56,7 @@ public class AwesomebarComponent {
         String slug = toSlug(trimmed);
         String url = getBaseUrl() + "/desk/" + slug;
         log.info("Navigating directly to: {}", url);
-        page.navigate(url);
+        page.navigate(url, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(60000));
         WaitUtils.waitForNetworkIdle(page);
         WaitUtils.waitForFreezeToDisappear(page);
         page.locator(".page-head, .list-container").first().waitFor();

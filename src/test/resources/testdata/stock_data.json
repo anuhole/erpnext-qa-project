@@ -10,7 +10,7 @@
     "warehousePrefix": "Automation Warehouse",
     "supplier": "Test Supplier",
     "customer": "Test Customer",
-    "requiredByDate": "2026-12-27",
+    "requiredByDate": "2027-01-31",
     "basicRate": "500"
   },
   "materialReceipt": {
@@ -34,13 +34,13 @@
   },
   "materialRequestPurchase": {
     "purpose": "Purchase",
-    "requiredByDate": "2026-12-27",
+    "requiredByDate": "2027-01-31",
     "qty": "20",
     "expectedStatus": "Pending"
   },
   "materialRequestTransfer": {
     "purpose": "Material Transfer",
-    "requiredByDate": "2026-12-27",
+    "requiredByDate": "2027-01-31",
     "qty": "5",
     "expectedStatus": "Pending"
   },
@@ -71,7 +71,7 @@
   },
   "e2eFlow": {
     "mrPurpose": "Purchase",
-    "requiredByDate": "2026-12-27",
+    "requiredByDate": "2027-01-31",
     "qty": "10",
     "purchaseRate": "450",
     "saleRate": "1000"

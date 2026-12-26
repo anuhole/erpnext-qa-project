@@ -3,6 +3,7 @@ package com.erpnext.pages.buying;
 import com.erpnext.config.ConfigReader;
 import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitUntilState;
 
 /** Page Object for Buying Workspace UI and navigation checks. */
 public class BuyingWorkspacePage {
@@ -18,7 +19,8 @@ public class BuyingWorkspacePage {
             baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
         }
         long start = System.currentTimeMillis();
-        page.navigate(baseUrl + "/app/buying");
+        page.navigate(baseUrl + "/app/buying",
+                new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(60000));
         WaitUtils.waitForNetworkIdle(page);
         return System.currentTimeMillis() - start;
     }

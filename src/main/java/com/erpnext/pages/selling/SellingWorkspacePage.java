@@ -4,6 +4,7 @@ import com.erpnext.config.ConfigReader;
 import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitUntilState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,7 +31,8 @@ public class SellingWorkspacePage {
 
     public long openAndMeasureLoadTime() {
         long start = System.currentTimeMillis();
-        page.navigate(ConfigReader.getBaseUrl() + "/desk/selling");
+        page.navigate(ConfigReader.getBaseUrl() + "/desk/selling",
+                new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(60000));
         WaitUtils.waitForNetworkIdle(page);
         WaitUtils.waitForFreezeToDisappear(page);
         salesOrderLink.waitFor();

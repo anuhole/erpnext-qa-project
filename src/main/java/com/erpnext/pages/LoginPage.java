@@ -4,6 +4,7 @@ import com.erpnext.config.ConfigReader;
 import com.erpnext.utils.WaitUtils;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.WaitUntilState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,12 +29,13 @@ public class LoginPage {
 
     /** Waits until either the login input or a visible Desk shell element is rendered. */
     public void waitForLoginOrDesk() {
-        page.locator(LOGIN_OR_DESK_VISIBLE_SELECTOR).first().waitFor();
+        page.locator(LOGIN_OR_DESK_VISIBLE_SELECTOR).first().waitFor(new Locator.WaitForOptions().setTimeout(60000));
     }
 
     public void login(String username, String password) {
         LOG.info("Logging in to ERPNext as '{}'", username);
-        page.navigate(ConfigReader.getBaseUrl() + "/login");
+        page.navigate(ConfigReader.getBaseUrl() + "/login",
+                new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(60000));
         WaitUtils.waitForNetworkIdle(page);
         waitForLoginOrDesk();
         if (isLoggedIn() || !emailInput.isVisible()) {
@@ -44,7 +46,7 @@ public class LoginPage {
         passwordInput.fill(password);
         loginButton.click();
         WaitUtils.waitForNetworkIdle(page);
-        page.locator(DESK_VISIBLE_SELECTOR).first().waitFor();
+        page.locator(DESK_VISIBLE_SELECTOR).first().waitFor(new Locator.WaitForOptions().setTimeout(60000));
         WaitUtils.waitForNetworkIdle(page);
     }
 

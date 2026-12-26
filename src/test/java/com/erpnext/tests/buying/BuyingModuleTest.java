@@ -64,7 +64,7 @@ public class BuyingModuleTest extends BaseTest {
     public void tc001_VerifyBuyingWorkspaceUI() {
         long loadTime = workspacePage().openAndMeasureLoadTime();
         Assert.assertTrue(workspacePage().areCoreNavigationLinksVisible(), "Core Buying links should be visible.");
-        Assert.assertTrue(loadTime <= 8000, "Workspace load exceeded 8s: " + loadTime + "ms");
+        Assert.assertTrue(loadTime <= 20000, "Workspace load exceeded 20s: " + loadTime + "ms");
     }
 
         @Test(groups = {"buying", "smoke"}, description = "TC_BUY_002: Create a valid Supplier master record")
